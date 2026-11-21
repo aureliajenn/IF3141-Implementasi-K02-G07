@@ -1,0 +1,765 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Akun pengguna dummy -->
+        <record id="user_koordinator_mt" model="res.users">
+            <field name="name">Koordinator Maintenance</field>
+            <field name="login">koordinator.mt@maisondelasol.test</field>
+            <field name="email">koordinator.mt@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+        <record id="user_manajer_mt" model="res.users">
+            <field name="name">Manajer Maintenance</field>
+            <field name="login">manajer.mt@maisondelasol.test</field>
+            <field name="email">manajer.mt@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maintenance.group_equipment_manager')])]"/>
+        </record>
+        <record id="user_teknisi1" model="res.users">
+            <field name="name">Teknisi Gedung 1</field>
+            <field name="login">teknisi1@maisondelasol.test</field>
+            <field name="email">teknisi1@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_cost_recorder')])]"/>
+        </record>
+        <record id="user_teknisi2" model="res.users">
+            <field name="name">Teknisi Gedung 2</field>
+            <field name="login">teknisi2@maisondelasol.test</field>
+            <field name="email">teknisi2@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_cost_recorder')])]"/>
+        </record>
+        <record id="user_headbar" model="res.users">
+            <field name="name">Head Bar</field>
+            <field name="login">headbar@maisondelasol.test</field>
+            <field name="email">headbar@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user')])]"/>
+        </record>
+        <record id="user_headchef" model="res.users">
+            <field name="name">Head Chef</field>
+            <field name="login">headchef@maisondelasol.test</field>
+            <field name="email">headchef@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user')])]"/>
+        </record>
+        <record id="user_restoran" model="res.users">
+            <field name="name">Manajer Restoran</field>
+            <field name="login">restoran@maisondelasol.test</field>
+            <field name="email">restoran@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user')])]"/>
+        </record>
+        <record id="user_operasional" model="res.users">
+            <field name="name">Manajer Operasional</field>
+            <field name="login">operasional@maisondelasol.test</field>
+            <field name="email">operasional@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_viewer')])]"/>
+        </record>
+        <record id="user_purchasing" model="res.users">
+            <field name="name">Purchasing</field>
+            <field name="login">purchasing@maisondelasol.test</field>
+            <field name="email">purchasing@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_cost_recorder'), ref('maison_maintenance.group_viewer')])]"/>
+        </record>
+        <record id="user_gm" model="res.users">
+            <field name="name">General Manager</field>
+            <field name="login">gm@maisondelasol.test</field>
+            <field name="email">gm@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_viewer')])]"/>
+        </record>
+        <record id="user_admin_sistem" model="res.users">
+            <field name="name">Admin Sistem</field>
+            <field name="login">admin.sistem@maisondelasol.test</field>
+            <field name="email">admin.sistem@maisondelasol.test</field>
+            <field name="password">Maison2026!</field>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('base.group_erp_manager'), ref('base.group_system')])]"/>
+        </record>
+
+        <!-- Vendor servis -->
+        <record id="vendor_cv_servis_kopi_nusantara" model="res.partner">
+            <field name="name">CV Servis Kopi Nusantara</field>
+        </record>
+        <record id="vendor_ud_gas_dan_dapur_sejahtera" model="res.partner">
+            <field name="name">UD Gas dan Dapur Sejahtera</field>
+        </record>
+        <record id="vendor_pt_teknik_dingin_prima" model="res.partner">
+            <field name="name">PT Teknik Dingin Prima</field>
+        </record>
+        <record id="vendor_cv_mitra_listrik_andalan" model="res.partner">
+            <field name="name">CV Mitra Listrik Andalan</field>
+        </record>
+
+        <!-- Peralatan -->
+        <record id="equip_mesin_espresso_bar_1" model="maintenance.equipment">
+            <field name="name">Mesin Espresso Bar 1</field>
+            <field name="category_id" ref="cat_mesin_kopi_espresso"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi1"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_cv_servis_kopi_nusantara"/>
+            <field name="location">Bar</field>
+            <field name="model">Espresso 2 Group</field>
+            <field name="serial_no">BAR-ESP-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Peralatan bertekanan. Periksa katup dan tekanan boiler setiap bulan.</p>]]></field>
+        </record>
+        <record id="equip_grinder_bar_1" model="maintenance.equipment">
+            <field name="name">Grinder Bar 1</field>
+            <field name="category_id" ref="cat_grinder_peralatan_bar"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi1"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_cv_servis_kopi_nusantara"/>
+            <field name="location">Bar</field>
+            <field name="model">Grinder On-Demand 64mm</field>
+            <field name="serial_no">BAR-GRD-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Periksa dan ganti burr sesuai pemakaian.</p>]]></field>
+        </record>
+        <record id="equip_kompor_gas_4_tungku" model="maintenance.equipment">
+            <field name="name">Kompor Gas 4 Tungku</field>
+            <field name="category_id" ref="cat_kompor_peralatan_gas"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi1"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_ud_gas_dan_dapur_sejahtera"/>
+            <field name="location">Dapur</field>
+            <field name="model">Kompor Gas 4 Burner</field>
+            <field name="serial_no">DPR-KMP-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Peralatan berbahan gas. Periksa selang dan regulator setiap bulan.</p>]]></field>
+        </record>
+        <record id="equip_oven_konveksi" model="maintenance.equipment">
+            <field name="name">Oven Konveksi</field>
+            <field name="category_id" ref="cat_oven_peralatan_panggang"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi1"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_ud_gas_dan_dapur_sejahtera"/>
+            <field name="location">Dapur</field>
+            <field name="model">Oven Konveksi 5 Rak</field>
+            <field name="serial_no">DPR-OVN-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Daya listrik besar. Periksa elemen pemanas dan kipas setiap 3 bulan.</p>]]></field>
+        </record>
+        <record id="equip_chiller_display" model="maintenance.equipment">
+            <field name="name">Chiller Display</field>
+            <field name="category_id" ref="cat_lemari_pendingin_freezer"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi1"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
+            <field name="location">Bar</field>
+            <field name="model">Chiller Display Kaca 2 Pintu</field>
+            <field name="serial_no">BAR-CHL-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Periksa suhu dan karet pintu setiap bulan.</p>]]></field>
+        </record>
+        <record id="equip_freezer_dapur" model="maintenance.equipment">
+            <field name="name">Freezer Dapur</field>
+            <field name="category_id" ref="cat_lemari_pendingin_freezer"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi1"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
+            <field name="location">Dapur</field>
+            <field name="model">Freezer Chest 500L</field>
+            <field name="serial_no">DPR-FRZ-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Periksa suhu dan bersihkan kondensor setiap 3 bulan.</p>]]></field>
+        </record>
+        <record id="equip_ice_maker" model="maintenance.equipment">
+            <field name="name">Ice Maker</field>
+            <field name="category_id" ref="cat_mesin_es"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi1"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
+            <field name="location">Bar</field>
+            <field name="model">Ice Maker Under Counter</field>
+            <field name="serial_no">BAR-ICE-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Bersihkan filter air dan lakukan descaling setiap bulan.</p>]]></field>
+        </record>
+        <record id="equip_ac_split_indoor_1" model="maintenance.equipment">
+            <field name="name">AC Split Indoor 1</field>
+            <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi2"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
+            <field name="location">Area Indoor</field>
+            <field name="model">AC Split 2 PK</field>
+            <field name="serial_no">IND-AC-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Cuci filter setiap bulan dan servis besar setiap 6 bulan.</p>]]></field>
+        </record>
+        <record id="equip_hood_exhaust_dapur" model="maintenance.equipment">
+            <field name="name">Hood Exhaust Dapur</field>
+            <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi2"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="location">Dapur</field>
+            <field name="model">Exhaust Hood Stainless</field>
+            <field name="serial_no">DPR-HOD-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Bersihkan filter lemak setiap 2 minggu.</p>]]></field>
+        </record>
+        <record id="equip_panel_listrik_utama" model="maintenance.equipment">
+            <field name="name">Panel Listrik Utama</field>
+            <field name="category_id" ref="cat_listrik_penerangan"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi2"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_cv_mitra_listrik_andalan"/>
+            <field name="location">Ruang Panel</field>
+            <field name="model">Panel Distribusi 3 Phase</field>
+            <field name="serial_no">UTL-PNL-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Periksa kekencangan terminal dan suhu MCB setiap 6 bulan.</p>]]></field>
+        </record>
+        <record id="equip_ac_split_ruang_vip" model="maintenance.equipment">
+            <field name="name">AC Split Ruang VIP</field>
+            <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi2"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
+            <field name="location">Ruang VIP</field>
+            <field name="model">AC Split 1.5 PK</field>
+            <field name="serial_no">VIP-AC-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Cuci filter setiap bulan dan servis besar setiap 6 bulan.</p>]]></field>
+        </record>
+        <record id="equip_lampu_penerangan_area_outdoor" model="maintenance.equipment">
+            <field name="name">Lampu &amp; Penerangan Area Outdoor</field>
+            <field name="category_id" ref="cat_listrik_penerangan"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi2"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_cv_mitra_listrik_andalan"/>
+            <field name="location">Outdoor - Area Merokok</field>
+            <field name="model">Lampu Taman LED</field>
+            <field name="serial_no">OUT-LMP-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Periksa fitting dan kabel dari kelembapan setiap 3 bulan.</p>]]></field>
+        </record>
+        <record id="equip_pencahayaan_photobox_1" model="maintenance.equipment">
+            <field name="name">Pencahayaan Photobox 1</field>
+            <field name="category_id" ref="cat_listrik_penerangan"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi2"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_cv_mitra_listrik_andalan"/>
+            <field name="location">Photobox</field>
+            <field name="model">Lampu Studio LED</field>
+            <field name="serial_no">PBX-LMP-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Periksa kestabilan lampu dan kabel setiap 3 bulan.</p>]]></field>
+        </record>
+        <record id="equip_ac_cloud_room" model="maintenance.equipment">
+            <field name="name">AC Cloud Room</field>
+            <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="technician_user_id" ref="user_teknisi2"/>
+            <field name="owner_user_id" eval="True"/>
+            <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
+            <field name="location">Cloud Room</field>
+            <field name="model">AC Split 1 PK</field>
+            <field name="serial_no">CLD-AC-001</field>
+            <field name="condition">baik</field>
+            <field name="effective_date">2026-11-10</field>
+            <field name="note"><![CDATA[<p>Cuci filter setiap bulan dan servis besar setiap 6 bulan.</p>]]></field>
+        </record>
+
+        <!-- Permintaan / pekerjaan maintenance -->
+        <!-- Tekanan boiler espresso tidak stabil -->
+        <record id="req_01" model="maintenance.request">
+            <field name="name">Tekanan boiler espresso tidak stabil</field>
+            <field name="equipment_id" ref="equip_mesin_espresso_bar_1"/>
+            <field name="stage_id" ref="stage_ditutup"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_mesin_kopi_espresso"/>
+            <field name="vendor_id" ref="vendor_cv_servis_kopi_nusantara"/>
+            <field name="owner_user_id" ref="user_headbar"/>
+            <field name="user_id" ref="user_teknisi1"/>
+            <field name="ready_confirmer_id" ref="user_headbar"/>
+            <field name="verifier_id" ref="user_koordinator_mt"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">3</field>
+            <field name="request_date">2026-08-12</field>
+            <field name="close_date">2026-11-10</field>
+            <field name="equipment_condition">baik</field>
+            <field name="executor_type">vendor</field>
+            <field name="inspection_date">2026-08-13</field>
+            <field name="finish_date">2026-08-14</field>
+            <field name="inspection_result">Tekanan boiler turun saat jam ramai. Seal boiler ditemukan aus.</field>
+            <field name="damage_findings">Seal boiler aus.</field>
+            <field name="repair_action">Penggantian seal boiler dan kalibrasi tekanan.</field>
+            <field name="verify_result">accepted</field>
+            <field name="job_type">corrective</field>
+            <field name="schedule_date">2026-08-13 02:00:00</field>
+            <field name="ready_confirm_time">2026-11-11 07:07:54</field>
+            <field name="verify_time">2026-11-12 03:35:48</field>
+            <field name="description"><![CDATA[<p>Tekanan boiler turun saat jam ramai. Dilakukan penggantian seal dan kalibrasi tekanan. Mesin kembali normal.</p>]]></field>
+            <field name="equipment_ready" eval="True"/>
+        </record>
+        <!-- Tekanan boiler turun kembali setelah perbaikan -->
+        <record id="req_02" model="maintenance.request">
+            <field name="name">Tekanan boiler turun kembali setelah perbaikan</field>
+            <field name="equipment_id" ref="equip_mesin_espresso_bar_1"/>
+            <field name="stage_id" ref="stage_ditutup"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_mesin_kopi_espresso"/>
+            <field name="vendor_id" ref="vendor_cv_servis_kopi_nusantara"/>
+            <field name="owner_user_id" ref="user_headbar"/>
+            <field name="user_id" ref="user_teknisi1"/>
+            <field name="ready_confirmer_id" ref="user_headbar"/>
+            <field name="verifier_id" ref="user_koordinator_mt"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">3</field>
+            <field name="request_date">2026-10-05</field>
+            <field name="close_date">2026-11-10</field>
+            <field name="equipment_condition">baik</field>
+            <field name="executor_type">vendor</field>
+            <field name="inspection_date">2026-10-06</field>
+            <field name="finish_date">2026-10-07</field>
+            <field name="inspection_result">Gejala tekanan turun muncul kembali. Katup tekanan tidak menahan tekanan kerja.</field>
+            <field name="damage_findings">Katup tekanan aus.</field>
+            <field name="repair_action">Penggantian katup tekanan dan kalibrasi ulang.</field>
+            <field name="verify_result">accepted</field>
+            <field name="job_type">corrective</field>
+            <field name="schedule_date">2026-10-06 02:00:00</field>
+            <field name="ready_confirm_time">2026-11-11 07:07:54</field>
+            <field name="verify_time">2026-11-12 03:35:48</field>
+            <field name="description"><![CDATA[<p>Gejala yang sama muncul lagi. Dilakukan penggantian katup tekanan. Mesin kembali normal.</p>]]></field>
+            <field name="equipment_ready" eval="True"/>
+        </record>
+        <!-- Tekanan boiler kembali tidak stabil (ketiga kali) -->
+        <record id="req_03" model="maintenance.request">
+            <field name="name">Tekanan boiler kembali tidak stabil (ketiga kali)</field>
+            <field name="equipment_id" ref="equip_mesin_espresso_bar_1"/>
+            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_mesin_kopi_espresso"/>
+            <field name="owner_user_id" ref="user_headbar"/>
+            <field name="user_id" ref="user_teknisi1"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">3</field>
+            <field name="request_date">2026-11-07</field>
+            <field name="executor_type">internal</field>
+            <field name="last_reminder_date">2026-11-21</field>
+            <field name="job_type">corrective</field>
+            <field name="schedule_date">2026-11-12 02:00:00</field>
+            <field name="description"><![CDATA[<p>Kerusakan berulang setelah dua kali perbaikan. Sedang diperiksa vendor. Perlu dipertimbangkan sebagai kandidat penggantian.</p>]]></field>
+        </record>
+        <!-- Hasil gilingan tidak konsisten -->
+        <record id="req_04" model="maintenance.request">
+            <field name="name">Hasil gilingan tidak konsisten</field>
+            <field name="equipment_id" ref="equip_grinder_bar_1"/>
+            <field name="stage_id" ref="maintenance.stage_0"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_grinder_peralatan_bar"/>
+            <field name="owner_user_id" ref="user_headbar"/>
+            <field name="user_id" ref="user_teknisi1"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">1</field>
+            <field name="request_date">2026-11-09</field>
+            <field name="executor_type">internal</field>
+            <field name="job_type">corrective</field>
+            <field name="description"><![CDATA[<p>Ukuran gilingan berubah-ubah walaupun pengaturan tidak diubah. Diduga burr aus.</p>]]></field>
+        </record>
+        <!-- Api tungku 2 tidak stabil -->
+        <record id="req_05" model="maintenance.request">
+            <field name="name">Api tungku 2 tidak stabil</field>
+            <field name="equipment_id" ref="equip_kompor_gas_4_tungku"/>
+            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_kompor_peralatan_gas"/>
+            <field name="owner_user_id" ref="user_headchef"/>
+            <field name="user_id" ref="user_teknisi2"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">3</field>
+            <field name="request_date">2026-11-08</field>
+            <field name="executor_type">internal</field>
+            <field name="last_reminder_date">2026-11-21</field>
+            <field name="job_type">corrective</field>
+            <field name="schedule_date">2026-11-11 01:00:00</field>
+            <field name="description"><![CDATA[<p>Api pada tungku 2 mengecil sendiri. Peralatan gas, perlu pemeriksaan selang dan regulator sebelum dipakai lagi.</p>]]></field>
+        </record>
+        <!-- Suhu chiller display tidak dingin -->
+        <record id="req_06" model="maintenance.request">
+            <field name="name">Suhu chiller display tidak dingin</field>
+            <field name="equipment_id" ref="equip_chiller_display"/>
+            <field name="stage_id" ref="stage_menunggu_verifikasi"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_lemari_pendingin_freezer"/>
+            <field name="owner_user_id" ref="user_headbar"/>
+            <field name="user_id" ref="user_teknisi1"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">2</field>
+            <field name="request_date">2026-11-03</field>
+            <field name="executor_type">internal</field>
+            <field name="job_type">corrective</field>
+            <field name="schedule_date">2026-11-04 03:00:00</field>
+            <field name="description"><![CDATA[<p>Suhu naik di atas batas. Kompresor dibersihkan dan gas refrigeran diperiksa. Menunggu konfirmasi kesiapan dari Head Bar.</p>]]></field>
+        </record>
+        <!-- Kipas oven berisik -->
+        <record id="req_07" model="maintenance.request">
+            <field name="name">Kipas oven berisik</field>
+            <field name="equipment_id" ref="equip_oven_konveksi"/>
+            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_oven_peralatan_panggang"/>
+            <field name="owner_user_id" ref="user_headchef"/>
+            <field name="user_id" ref="user_teknisi2"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">2</field>
+            <field name="request_date">2026-11-09</field>
+            <field name="executor_type">internal</field>
+            <field name="last_reminder_date">2026-11-21</field>
+            <field name="job_type">corrective</field>
+            <field name="schedule_date">2026-11-11 06:00:00</field>
+            <field name="description"><![CDATA[<p>Kipas konveksi mengeluarkan bunyi saat dipakai. Sedang diperiksa bearing kipas.</p>]]></field>
+        </record>
+        <!-- Lampu photobox berkedip -->
+        <record id="req_08" model="maintenance.request">
+            <field name="name">Lampu photobox berkedip</field>
+            <field name="equipment_id" ref="equip_pencahayaan_photobox_1"/>
+            <field name="stage_id" ref="maintenance.stage_0"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_listrik_penerangan"/>
+            <field name="owner_user_id" ref="user_restoran"/>
+            <field name="user_id" ref="user_teknisi1"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">1</field>
+            <field name="request_date">2026-11-10</field>
+            <field name="executor_type">internal</field>
+            <field name="job_type">corrective</field>
+            <field name="description"><![CDATA[<p>Lampu berkedip saat dinyalakan. Diduga kabel atau driver lampu.</p>]]></field>
+        </record>
+        <!-- Suhu freezer dapur naik -->
+        <record id="req_09" model="maintenance.request">
+            <field name="name">Suhu freezer dapur naik</field>
+            <field name="equipment_id" ref="equip_freezer_dapur"/>
+            <field name="stage_id" ref="stage_ditutup"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_lemari_pendingin_freezer"/>
+            <field name="owner_user_id" ref="user_headchef"/>
+            <field name="user_id" ref="user_teknisi2"/>
+            <field name="ready_confirmer_id" ref="user_headchef"/>
+            <field name="verifier_id" ref="user_koordinator_mt"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">2</field>
+            <field name="request_date">2026-09-20</field>
+            <field name="close_date">2026-11-10</field>
+            <field name="equipment_condition">baik</field>
+            <field name="executor_type">internal</field>
+            <field name="inspection_date">2026-09-21</field>
+            <field name="finish_date">2026-09-21</field>
+            <field name="inspection_result">Kondensor berdebu tebal sehingga pendinginan tidak optimal.</field>
+            <field name="damage_findings">Kondensor tersumbat debu.</field>
+            <field name="repair_action">Pembersihan kondensor dan pengecekan kipas.</field>
+            <field name="verify_result">accepted</field>
+            <field name="job_type">corrective</field>
+            <field name="schedule_date">2026-09-21 03:00:00</field>
+            <field name="ready_confirm_time">2026-11-11 07:07:54</field>
+            <field name="verify_time">2026-11-12 03:35:48</field>
+            <field name="description"><![CDATA[<p>Suhu freezer naik. Kondensor dibersihkan dan suhu kembali sesuai standar.</p>]]></field>
+            <field name="equipment_ready" eval="True"/>
+        </record>
+        <!-- Lampu outdoor mati sebagian -->
+        <record id="req_10" model="maintenance.request">
+            <field name="name">Lampu outdoor mati sebagian</field>
+            <field name="equipment_id" ref="equip_lampu_penerangan_area_outdoor"/>
+            <field name="stage_id" ref="stage_dibatalkan"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_listrik_penerangan"/>
+            <field name="owner_user_id" ref="user_restoran"/>
+            <field name="user_id" ref="user_teknisi1"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">1</field>
+            <field name="request_date">2026-10-28</field>
+            <field name="close_date">2026-11-10</field>
+            <field name="executor_type">internal</field>
+            <field name="job_type">corrective</field>
+            <field name="description"><![CDATA[<p>Dibatalkan: lampu kembali menyala setelah pelapor memeriksa sambungan kabel. Tidak diperlukan pekerjaan.</p>]]></field>
+        </record>
+        <!-- Inspeksi gas bulanan kompor -->
+        <record id="req_11" model="maintenance.request">
+            <field name="name">Inspeksi gas bulanan kompor</field>
+            <field name="equipment_id" ref="equip_kompor_gas_4_tungku"/>
+            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_kompor_peralatan_gas"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
+            <field name="user_id" ref="user_teknisi2"/>
+            <field name="maintenance_type">preventive</field>
+            <field name="priority">3</field>
+            <field name="request_date">2026-11-01</field>
+            <field name="executor_type">internal</field>
+            <field name="last_reminder_date">2026-11-21</field>
+            <field name="job_type">preventive</field>
+            <field name="schedule_date">2026-11-05 02:00:00</field>
+            <field name="description"><![CDATA[<p>Pemeriksaan selang, regulator, dan sambungan gas. Terlambat karena menunggu jadwal teknisi.</p>]]></field>
+        </record>
+        <!-- Pembersihan descaling ice maker -->
+        <record id="req_12" model="maintenance.request">
+            <field name="name">Pembersihan descaling ice maker</field>
+            <field name="equipment_id" ref="equip_ice_maker"/>
+            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_mesin_es"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
+            <field name="user_id" ref="user_teknisi1"/>
+            <field name="maintenance_type">preventive</field>
+            <field name="priority">1</field>
+            <field name="request_date">2026-11-01</field>
+            <field name="executor_type">internal</field>
+            <field name="last_reminder_date">2026-11-21</field>
+            <field name="job_type">preventive</field>
+            <field name="schedule_date">2026-11-12 02:00:00</field>
+            <field name="description"><![CDATA[<p>Descaling dan penggantian filter air.</p>]]></field>
+        </record>
+        <!-- Pemeriksaan panel listrik utama -->
+        <record id="req_13" model="maintenance.request">
+            <field name="name">Pemeriksaan panel listrik utama</field>
+            <field name="equipment_id" ref="equip_panel_listrik_utama"/>
+            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_listrik_penerangan"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
+            <field name="user_id" ref="user_teknisi1"/>
+            <field name="maintenance_type">preventive</field>
+            <field name="priority">2</field>
+            <field name="request_date">2026-11-01</field>
+            <field name="executor_type">internal</field>
+            <field name="last_reminder_date">2026-11-21</field>
+            <field name="job_type">preventive</field>
+            <field name="schedule_date">2026-11-20 02:00:00</field>
+            <field name="description"><![CDATA[<p>Periksa kekencangan terminal dan suhu MCB. Wajib mengikuti daftar periksa keselamatan.</p>]]></field>
+        </record>
+        <!-- Servis besar AC Ruang VIP -->
+        <record id="req_14" model="maintenance.request">
+            <field name="name">Servis besar AC Ruang VIP</field>
+            <field name="equipment_id" ref="equip_ac_split_ruang_vip"/>
+            <field name="stage_id" ref="stage_ditutup"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
+            <field name="vendor_id" ref="vendor_pt_teknik_dingin_prima"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
+            <field name="user_id" ref="user_teknisi2"/>
+            <field name="ready_confirmer_id" ref="user_koordinator_mt"/>
+            <field name="verifier_id" ref="user_koordinator_mt"/>
+            <field name="maintenance_type">preventive</field>
+            <field name="priority">1</field>
+            <field name="request_date">2026-10-01</field>
+            <field name="close_date">2026-11-10</field>
+            <field name="equipment_condition">baik</field>
+            <field name="executor_type">vendor</field>
+            <field name="inspection_date">2026-10-15</field>
+            <field name="finish_date">2026-10-15</field>
+            <field name="inspection_result">Filter kotor ringan, tekanan freon normal, drainase lancar.</field>
+            <field name="repair_action">Cuci filter dan unit indoor, pengecekan tekanan freon.</field>
+            <field name="verify_result">accepted</field>
+            <field name="job_type">preventive</field>
+            <field name="schedule_date">2026-10-15 02:00:00</field>
+            <field name="ready_confirm_time">2026-11-11 07:07:54</field>
+            <field name="verify_time">2026-11-12 03:35:48</field>
+            <field name="description"><![CDATA[<p>Servis 6 bulanan selesai. Freon dan filter dalam kondisi baik.</p>]]></field>
+            <field name="equipment_ready" eval="True"/>
+        </record>
+        <!-- Cuci filter AC Working Space -->
+        <record id="req_15" model="maintenance.request">
+            <field name="name">Cuci filter AC Working Space</field>
+            <field name="equipment_id" ref="equip_ac_split_indoor_1"/>
+            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
+            <field name="user_id" ref="user_teknisi2"/>
+            <field name="maintenance_type">preventive</field>
+            <field name="priority">1</field>
+            <field name="request_date">2026-11-01</field>
+            <field name="executor_type">internal</field>
+            <field name="last_reminder_date">2026-11-21</field>
+            <field name="job_type">preventive</field>
+            <field name="schedule_date">2026-11-14 02:00:00</field>
+            <field name="description"><![CDATA[<p>Cuci filter dan periksa drainase.</p>]]></field>
+        </record>
+        <!-- Mesin kopi tidak menyala -->
+        <record id="req_16" model="maintenance.request">
+            <field name="name">Mesin kopi tidak menyala</field>
+            <field name="stage_id" ref="maintenance.stage_0"/>
+            <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
+            <field name="owner_user_id" ref="user_headbar"/>
+            <field name="maintenance_type">corrective</field>
+            <field name="priority">2</field>
+            <field name="request_date">2026-11-12</field>
+            <field name="incident_location">Bar</field>
+            <field name="impact">Beberapa menu kopi tidak bisa dijual</field>
+            <field name="executor_type">internal</field>
+            <field name="job_type">corrective</field>
+            <field name="incident_time">2026-11-12 04:00:00</field>
+        </record>
+
+        <!-- Biaya pemeliharaan -->
+        <record id="cost_01" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_01"/>
+            <field name="date">2026-08-14</field>
+            <field name="cost_type">suku_cadang</field>
+            <field name="amount">450000.0</field>
+            <field name="note">Seal boiler</field>
+            <field name="receipt_filename">nota_01.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">checked</field>
+            <field name="checker_id" ref="user_koordinator_mt"/>
+            <field name="check_time">2026-11-12 03:35:48</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+        <record id="cost_02" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_01"/>
+            <field name="date">2026-08-14</field>
+            <field name="cost_type">jasa_vendor</field>
+            <field name="amount">750000.0</field>
+            <field name="note">Jasa teknisi vendor</field>
+            <field name="receipt_filename">nota_02.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">checked</field>
+            <field name="checker_id" ref="user_koordinator_mt"/>
+            <field name="check_time">2026-11-12 03:35:48</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+        <record id="cost_03" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_02"/>
+            <field name="date">2026-10-07</field>
+            <field name="cost_type">suku_cadang</field>
+            <field name="amount">1250000.0</field>
+            <field name="note">Katup tekanan</field>
+            <field name="receipt_filename">nota_03.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">checked</field>
+            <field name="checker_id" ref="user_koordinator_mt"/>
+            <field name="check_time">2026-11-12 03:35:48</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+        <record id="cost_04" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_02"/>
+            <field name="date">2026-10-07</field>
+            <field name="cost_type">jasa_vendor</field>
+            <field name="amount">750000.0</field>
+            <field name="note">Jasa teknisi vendor</field>
+            <field name="receipt_filename">nota_04.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">checked</field>
+            <field name="checker_id" ref="user_koordinator_mt"/>
+            <field name="check_time">2026-11-12 03:35:48</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+        <record id="cost_05" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_02"/>
+            <field name="date">2026-10-07</field>
+            <field name="cost_type">transportasi</field>
+            <field name="amount">150000.0</field>
+            <field name="note">Transport teknisi vendor</field>
+            <field name="receipt_filename">nota_05.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">checked</field>
+            <field name="checker_id" ref="user_koordinator_mt"/>
+            <field name="check_time">2026-11-12 03:35:48</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+        <record id="cost_06" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_03"/>
+            <field name="date">2026-11-09</field>
+            <field name="cost_type">jasa_vendor</field>
+            <field name="amount">500000.0</field>
+            <field name="note">Biaya pemeriksaan awal vendor</field>
+            <field name="receipt_filename">nota_06.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">pending</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+        <record id="cost_07" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_09"/>
+            <field name="date">2026-09-21</field>
+            <field name="cost_type">suku_cadang</field>
+            <field name="amount">85000.0</field>
+            <field name="note">Cairan pembersih kondensor</field>
+            <field name="receipt_filename">nota_07.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">checked</field>
+            <field name="checker_id" ref="user_koordinator_mt"/>
+            <field name="check_time">2026-11-12 03:35:48</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+        <record id="cost_08" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_14"/>
+            <field name="date">2026-10-15</field>
+            <field name="cost_type">jasa_vendor</field>
+            <field name="amount">350000.0</field>
+            <field name="note">Jasa servis 6 bulanan</field>
+            <field name="receipt_filename">nota_08.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">checked</field>
+            <field name="checker_id" ref="user_koordinator_mt"/>
+            <field name="check_time">2026-11-12 03:35:48</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+        <record id="cost_09" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_14"/>
+            <field name="date">2026-10-15</field>
+            <field name="cost_type">suku_cadang</field>
+            <field name="amount">275000.0</field>
+            <field name="note">Isi ulang freon</field>
+            <field name="receipt_filename">nota_09.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">checked</field>
+            <field name="checker_id" ref="user_koordinator_mt"/>
+            <field name="check_time">2026-11-12 03:35:48</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+        <record id="cost_10" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_06"/>
+            <field name="date">2026-11-04</field>
+            <field name="cost_type">jasa_vendor</field>
+            <field name="amount">400000.0</field>
+            <field name="note">Jasa pembersihan kompresor</field>
+            <field name="receipt_filename">nota_10.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">pending</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+        <record id="cost_11" model="maison.maintenance.cost">
+            <field name="request_id" ref="req_06"/>
+            <field name="date">2026-11-04</field>
+            <field name="cost_type">suku_cadang</field>
+            <field name="amount">180000.0</field>
+            <field name="note">Kapasitor</field>
+            <field name="receipt_filename">nota_11.pdf</field>
+            <field name="user_id" ref="base.user_admin"/>
+            <field name="check_status">pending</field>
+            <field name="record_time">2026-11-12 03:35:56</field>
+        </record>
+    </data>
+</odoo>

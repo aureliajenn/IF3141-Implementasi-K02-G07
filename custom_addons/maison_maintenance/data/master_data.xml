@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- Tahapan -->
+        <record id="maintenance.stage_0" model="maintenance.stage">
+            <field name="name">Permintaan Baru</field>
+            <field name="sequence">1</field>
+            <field name="fold" eval="False"/>
+            <field name="done" eval="False"/>
+            <field name="maison_role">new</field>
+        </record>
+        <record id="maintenance.stage_1" model="maintenance.stage">
+            <field name="name">Dijadwalkan</field>
+            <field name="sequence">2</field>
+            <field name="fold" eval="False"/>
+            <field name="done" eval="False"/>
+            <field name="maison_role">scheduled</field>
+        </record>
+        <record id="maintenance.stage_3" model="maintenance.stage">
+            <field name="name">Dalam Pengerjaan</field>
+            <field name="sequence">3</field>
+            <field name="fold" eval="False"/>
+            <field name="done" eval="False"/>
+            <field name="maison_role">in_progress</field>
+        </record>
+        <record id="maintenance.stage_4" model="maintenance.stage">
+            <field name="name">Terlambat</field>
+            <field name="sequence">4</field>
+            <field name="fold" eval="False"/>
+            <field name="done" eval="False"/>
+            <field name="maison_role">overdue</field>
+        </record>
+        <record id="stage_menunggu_verifikasi" model="maintenance.stage">
+            <field name="name">Menunggu Verifikasi</field>
+            <field name="sequence">5</field>
+            <field name="fold" eval="False"/>
+            <field name="done" eval="False"/>
+            <field name="maison_role">verification</field>
+        </record>
+        <record id="stage_ditutup" model="maintenance.stage">
+            <field name="name">Ditutup</field>
+            <field name="sequence">6</field>
+            <field name="fold" eval="False"/>
+            <field name="done" eval="True"/>
+            <field name="maison_role">done</field>
+        </record>
+        <record id="stage_dibatalkan" model="maintenance.stage">
+            <field name="name">Dibatalkan</field>
+            <field name="sequence">7</field>
+            <field name="fold" eval="False"/>
+            <field name="done" eval="True"/>
+            <field name="maison_role">cancelled</field>
+        </record>
+
+        <!-- Tim maintenance -->
+        <record id="maintenance.equipment_team_maintenance" model="maintenance.team">
+            <field name="name">Engineering &amp; Maintenance</field>
+        </record>
+
+        <!-- Kategori peralatan -->
+        <record id="cat_mesin_kopi_espresso" model="maintenance.equipment.category">
+            <field name="name">Mesin Kopi &amp; Espresso</field>
+            <field name="technician_user_id" ref="base.user_admin"/>
+        </record>
+        <record id="cat_grinder_peralatan_bar" model="maintenance.equipment.category">
+            <field name="name">Grinder &amp; Peralatan Bar</field>
+            <field name="technician_user_id" ref="base.user_admin"/>
+        </record>
+        <record id="cat_kompor_peralatan_gas" model="maintenance.equipment.category">
+            <field name="name">Kompor &amp; Peralatan Gas</field>
+            <field name="technician_user_id" ref="base.user_admin"/>
+        </record>
+        <record id="cat_oven_peralatan_panggang" model="maintenance.equipment.category">
+            <field name="name">Oven &amp; Peralatan Panggang</field>
+            <field name="technician_user_id" ref="base.user_admin"/>
+        </record>
+        <record id="cat_lemari_pendingin_freezer" model="maintenance.equipment.category">
+            <field name="name">Lemari Pendingin &amp; Freezer</field>
+            <field name="technician_user_id" ref="base.user_admin"/>
+        </record>
+        <record id="cat_mesin_es" model="maintenance.equipment.category">
+            <field name="name">Mesin Es</field>
+            <field name="technician_user_id" ref="base.user_admin"/>
+        </record>
+        <record id="cat_pendingin_ruangan_ac" model="maintenance.equipment.category">
+            <field name="name">Pendingin Ruangan (AC)</field>
+            <field name="technician_user_id" ref="base.user_admin"/>
+        </record>
+        <record id="cat_listrik_penerangan" model="maintenance.equipment.category">
+            <field name="name">Listrik &amp; Penerangan</field>
+            <field name="technician_user_id" ref="base.user_admin"/>
+        </record>
+        <record id="cat_bangunan_furnitur" model="maintenance.equipment.category">
+            <field name="name">Bangunan &amp; Furnitur</field>
+            <field name="technician_user_id" ref="base.user_admin"/>
+        </record>
+    </data>
+</odoo>
