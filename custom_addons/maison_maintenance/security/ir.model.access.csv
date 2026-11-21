@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cost_recorder,maison.maintenance.cost recorder,model_maison_maintenance_cost,group_cost_recorder,1,1,1,0
+access_cost_manager,maison.maintenance.cost manager,model_maison_maintenance_cost,maintenance.group_equipment_manager,1,1,1,1
+access_cost_viewer,maison.maintenance.cost viewer,model_maison_maintenance_cost,group_viewer,1,0,0,0
+access_status_log_user,maison.maintenance.status.log user,model_maison_maintenance_status_log,base.group_user,1,0,0,0
+access_correction_recorder,maison.maintenance.correction recorder,model_maison_maintenance_correction,group_cost_recorder,1,0,1,0
+access_correction_manager,maison.maintenance.correction manager,model_maison_maintenance_correction,maintenance.group_equipment_manager,1,0,1,0
+access_correction_viewer,maison.maintenance.correction viewer,model_maison_maintenance_correction,group_viewer,1,0,0,0

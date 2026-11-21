@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maison_equipment_view_form" model="ir.ui.view">
+        <field name="name">maison.maintenance.equipment.form</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//widget[@name='web_ribbon']" position="after">
+                <widget name="web_ribbon" title="Kandidat Penggantian" bg_color="text-bg-warning"
+                        invisible="not replacement_candidate"/>
+            </xpath>
+
+            <xpath expr="//field[@name='location']" position="after">
+                <field name="condition"/>
+                <field name="availability"/>
+                <field name="safety_critical"/>
+            </xpath>
+
+            <xpath expr="//page[@name='maintenance']" position="after">
+                <page string="Ringkasan Pemeliharaan" name="maison_summary">
+                    <group>
+                        <group>
+                            <field name="repair_count"/>
+                            <field name="damage_count"/>
+                        </group>
+                        <group>
+                            <field name="total_cost"/>
+                            <field name="pending_cost"/>
+                            <field name="maison_currency_id" invisible="1"/>
+                            <field name="replacement_candidate"/>
+                            <field name="last_condition_evidence" invisible="not replacement_candidate"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="maison_equipment_view_tree" model="ir.ui.view">
+        <field name="name">maison.maintenance.equipment.tree</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="location"/>
+                <field name="condition"/>
+                <field name="availability"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="maison_equipment_view_search" model="ir.ui.view">
+        <field name="name">maison.maintenance.equipment.search</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='under_maintenance']" position="after">
+                <filter string="Kandidat Penggantian" name="maison_replacement"
+                        domain="[('replacement_candidate', '=', True)]"/>
+                <filter string="Berisiko Keselamatan" name="maison_safety"
+                        domain="[('safety_critical', '=', True)]"/>
+                <filter string="Tidak Dapat Digunakan" name="maison_unusable"
+                        domain="[('condition', '=', 'tidak_aman')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="maison_action_replacement_candidate" model="ir.actions.act_window">
+        <field name="name">Kandidat Penggantian</field>
+        <field name="res_model">maintenance.equipment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('replacement_candidate', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada kandidat penggantian</p>
+            <p>Peralatan muncul di sini setelah diperbaiki sebanyak batas yang ditetapkan
+               dan masih memiliki kerusakan yang belum selesai.</p>
+        </field>
+    </record>
+</odoo>

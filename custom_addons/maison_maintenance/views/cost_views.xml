@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maison_cost_view_tree" model="ir.ui.view">
+        <field name="name">maison.maintenance.cost.tree</field>
+        <field name="model">maison.maintenance.cost</field>
+        <field name="arch" type="xml">
+            <tree string="Biaya Pemeliharaan">
+                <header>
+                    <button name="action_check" type="object" string="Tandai Sudah Diperiksa"
+                            groups="maintenance.group_equipment_manager"/>
+                </header>
+                <field name="date"/>
+                <field name="equipment_id"/>
+                <field name="request_id"/>
+                <field name="effective_cost_type"/>
+                <field name="note"/>
+                <field name="effective_amount" sum="Total"/>
+                <field name="check_status" widget="badge"
+                       decoration-success="check_status == 'checked'"
+                       decoration-warning="check_status == 'pending'"/>
+                <field name="user_id"/>
+                <field name="checker_id" optional="hide"/>
+                <field name="currency_id" column_invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="maison_cost_view_form" model="ir.ui.view">
+        <field name="name">maison.maintenance.cost.form</field>
+        <field name="model">maison.maintenance.cost</field>
+        <field name="arch" type="xml">
+            <form string="Biaya Pemeliharaan">
+                <header>
+                    <button name="action_check" type="object" string="Tandai Sudah Diperiksa"
+                            class="btn-primary" invisible="check_status == 'checked'"
+                            groups="maintenance.group_equipment_manager"/>
+                    <button name="action_open_correction" type="object" string="Koreksi Biaya"
+                            invisible="not is_locked"
+                            groups="maintenance.group_equipment_manager,maison_maintenance.group_cost_recorder"/>
+                    <field name="check_status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="is_locked" invisible="1"/>
+                    <group>
+                        <group string="Catatan Biaya">
+                            <field name="request_id" readonly="is_locked"/>
+                            <field name="equipment_id"/>
+                            <field name="date" readonly="is_locked"/>
+                            <field name="cost_type" readonly="is_locked"/>
+                            <field name="amount" readonly="is_locked"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="receipt" filename="receipt_filename" readonly="is_locked"/>
+                            <field name="receipt_filename" invisible="1"/>
+                        </group>
+                        <group string="Pencatatan dan Pemeriksaan">
+                            <field name="user_id"/>
+                            <field name="record_time"/>
+                            <field name="checker_id"/>
+                            <field name="check_time"/>
+                            <field name="effective_amount"/>
+                            <field name="effective_cost_type"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note"/>
+                    </group>
+                    <field name="correction_ids" readonly="1">
+                        <tree>
+                            <field name="correction_time"/>
+                            <field name="old_value"/>
+                            <field name="new_value"/>
+                            <field name="reason"/>
+                            <field name="user_id"/>
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="maison_cost_view_search" model="ir.ui.view">
+        <field name="name">maison.maintenance.cost.search</field>
+        <field name="model">maison.maintenance.cost</field>
+        <field name="arch" type="xml">
+            <search string="Biaya Pemeliharaan">
+                <field name="equipment_id"/>
+                <field name="request_id"/>
+                <filter string="Menunggu Pemeriksaan" name="f_pending"
+                        domain="[('check_status', '=', 'pending')]"/>
+                <filter string="Sudah Diperiksa" name="f_checked"
+                        domain="[('check_status', '=', 'checked')]"/>
+                <separator/>
+                <filter string="Suku Cadang" name="f_part" domain="[('effective_cost_type', '=', 'suku_cadang')]"/>
+                <filter string="Jasa Vendor" name="f_vendor" domain="[('effective_cost_type', '=', 'jasa_vendor')]"/>
+                <group expand="0" string="Kelompokkan">
+                    <filter string="Peralatan" name="g_equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter string="Jenis Biaya" name="g_type" context="{'group_by': 'effective_cost_type'}"/>
+                    <filter string="Status Pemeriksaan" name="g_status" context="{'group_by': 'check_status'}"/>
+                    <filter string="Bulan" name="g_month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="maison_cost_view_pivot" model="ir.ui.view">
+        <field name="name">maison.maintenance.cost.pivot</field>
+        <field name="model">maison.maintenance.cost</field>
+        <field name="arch" type="xml">
+            <pivot string="Biaya Pemeliharaan">
+                <field name="equipment_id" type="row"/>
+                <field name="effective_cost_type" type="col"/>
+                <field name="effective_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="maison_cost_view_graph" model="ir.ui.view">
+        <field name="name">maison.maintenance.cost.graph</field>
+        <field name="model">maison.maintenance.cost</field>
+        <field name="arch" type="xml">
+            <graph string="Biaya Pemeliharaan" type="bar">
+                <field name="equipment_id"/>
+                <field name="effective_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Rekapitulasi: hanya biaya yang sudah diperiksa (FR-08) -->
+    <record id="maison_action_cost" model="ir.actions.act_window">
+        <field name="name">Biaya Pemeliharaan</field>
+        <field name="res_model">maison.maintenance.cost</field>
+        <field name="view_mode">pivot,graph,tree,form</field>
+        <field name="domain">[('check_status', '=', 'checked')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada biaya yang sudah diperiksa</p>
+            <p>Biaya dicatat dari tab Biaya pada form pekerjaan, lalu diperiksa oleh
+               Engineering &amp; Maintenance Coordinator sebelum masuk rekapitulasi.</p>
+        </field>
+    </record>
+
+    <!-- Biaya yang menunggu pemeriksaan ditampilkan terpisah -->
+    <record id="maison_action_cost_pending" model="ir.actions.act_window">
+        <field name="name">Biaya Menunggu Pemeriksaan</field>
+        <field name="res_model">maison.maintenance.cost</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('check_status', '=', 'pending')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Tidak ada biaya yang menunggu pemeriksaan</p>
+        </field>
+    </record>
+</odoo>

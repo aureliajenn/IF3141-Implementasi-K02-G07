@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_maison_cost" name="Biaya Pemeliharaan"
+              parent="maintenance.maintenance_reporting"
+              action="maison_action_cost"
+              groups="group_cost_recorder,group_viewer,maintenance.group_equipment_manager"
+              sequence="20"/>
+
+    <menuitem id="menu_maison_cost_pending" name="Biaya Menunggu Pemeriksaan"
+              parent="maintenance.maintenance_reporting"
+              action="maison_action_cost_pending"
+              groups="group_cost_recorder,group_viewer,maintenance.group_equipment_manager"
+              sequence="22"/>
+
+    <menuitem id="menu_maison_replacement" name="Kandidat Penggantian"
+              parent="maintenance.maintenance_reporting"
+              action="maison_action_replacement_candidate"
+              sequence="30"/>
+
+    <menuitem id="menu_maison_correction" name="Catatan Koreksi"
+              parent="maintenance.maintenance_reporting"
+              action="maison_action_correction"
+              groups="group_cost_recorder,group_viewer,maintenance.group_equipment_manager"
+              sequence="40"/>
+</odoo>

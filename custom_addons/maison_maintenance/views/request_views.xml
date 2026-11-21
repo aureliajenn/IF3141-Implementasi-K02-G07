@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maison_request_view_form" model="ir.ui.view">
+        <field name="name">maison.maintenance.request.form</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='archive']" position="after">
+                <field name="stage_role" invisible="1"/>
+            </xpath>
+
+            <!-- Verifikasi, penolakan, dan konfirmasi kesiapan (FR-05) -->
+            <xpath expr="//header" position="inside">
+                <button name="action_maison_verify" type="object" string="Terima Verifikasi"
+                        class="btn-primary"
+                        invisible="stage_role != 'verification' or verify_result == 'accepted'"
+                        groups="maintenance.group_equipment_manager"/>
+                <button name="action_maison_reject" type="object" string="Tolak Verifikasi"
+                        invisible="stage_role != 'verification' or verify_result == 'accepted'"
+                        groups="maintenance.group_equipment_manager"/>
+                <button name="action_maison_confirm_ready" type="object"
+                        string="Konfirmasi Peralatan Siap"
+                        class="btn-primary"
+                        invisible="stage_role != 'verification' or equipment_ready"
+                        groups="maison_maintenance.group_ready_confirmer,base.group_system"/>
+            </xpath>
+
+            <xpath expr="//field[@name='priority']" position="after">
+                <field name="job_type"/>
+                <field name="verification_marker" invisible="not verification_marker"/>
+                <field name="cancel_reason" invisible="stage_role in ('done',)"
+                       placeholder="Wajib diisi sebelum status dipindah ke Dibatalkan"/>
+            </xpath>
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Laporan Kerusakan" name="maison_report">
+                    <group>
+                        <group>
+                            <field name="incident_time"/>
+                            <field name="incident_location"/>
+                        </group>
+                        <group>
+                            <field name="impact"/>
+                        </group>
+                    </group>
+                </page>
+
+                <page string="Inspeksi dan Perbaikan" name="maison_inspection">
+                    <group>
+                        <group string="Hasil Inspeksi">
+                            <field name="inspection_date"/>
+                            <field name="equipment_condition"/>
+                            <field name="inspection_result"/>
+                            <field name="damage_findings"/>
+                        </group>
+                        <group string="Pelaksanaan">
+                            <field name="executor_type" widget="radio"/>
+                            <field name="vendor_id" invisible="executor_type != 'vendor'"
+                                   required="executor_type == 'vendor'"/>
+                            <field name="repair_action"/>
+                            <field name="finish_date"/>
+                        </group>
+                    </group>
+                    <group string="Verifikasi dan Konfirmasi Penutupan">
+                        <group string="Verifikasi Coordinator">
+                            <field name="verify_result"/>
+                            <field name="verifier_id"/>
+                            <field name="verify_time"/>
+                        </group>
+                        <group string="Konfirmasi Pengguna Peralatan">
+                            <field name="equipment_ready" readonly="1"/>
+                            <field name="ready_confirmer_id"/>
+                            <field name="ready_confirm_time"/>
+                            <field name="condition_evidence" filename="condition_evidence_filename"/>
+                            <field name="condition_evidence_filename" invisible="1"/>
+                        </group>
+                    </group>
+                </page>
+
+                <page string="Biaya" name="maison_cost"
+                      groups="maison_maintenance.group_cost_recorder,maison_maintenance.group_viewer,maintenance.group_equipment_manager">
+                    <field name="cost_ids">
+                        <tree editable="bottom">
+                            <field name="is_locked" column_invisible="1"/>
+                            <field name="date" readonly="is_locked"/>
+                            <field name="cost_type" readonly="is_locked"/>
+                            <field name="note"/>
+                            <field name="amount" readonly="is_locked"/>
+                            <field name="effective_amount" readonly="1" optional="show"/>
+                            <field name="receipt" filename="receipt_filename" readonly="is_locked"/>
+                            <field name="receipt_filename" column_invisible="1"/>
+                            <field name="check_status" readonly="1" widget="badge"
+                                   decoration-success="check_status == 'checked'"
+                                   decoration-warning="check_status == 'pending'"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </tree>
+                    </field>
+                    <group class="oe_subtotal_footer">
+                        <field name="total_cost"/>
+                        <field name="pending_cost"/>
+                        <field name="maison_currency_id" invisible="1"/>
+                    </group>
+                </page>
+
+                <page string="Koreksi" name="maison_correction" groups="maison_maintenance.group_cost_recorder,maison_maintenance.group_viewer,maintenance.group_equipment_manager">
+                    <button name="action_open_correction" type="object" class="btn-secondary"
+                            string="Catat Koreksi Pekerjaan"
+                            groups="maintenance.group_equipment_manager"/>
+                    <field name="correction_ids" readonly="1">
+                        <tree>
+                            <field name="correction_time"/>
+                            <field name="field_label"/>
+                            <field name="old_value"/>
+                            <field name="new_value"/>
+                            <field name="reason"/>
+                            <field name="user_id"/>
+                        </tree>
+                    </field>
+                </page>
+
+                <page string="Riwayat Status" name="maison_log">
+                    <field name="status_log_ids" readonly="1">
+                        <tree>
+                            <field name="change_time"/>
+                            <field name="stage_id"/>
+                            <field name="user_id"/>
+                            <field name="cancel_reason"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="maison_request_view_tree" model="ir.ui.view">
+        <field name="name">maison.maintenance.request.tree</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="equipment_name"/>
+                <field name="maintenance_type"/>
+                <field name="job_type"/>
+                <field name="verification_marker" optional="hide"/>
+            </xpath>
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="schedule_date"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

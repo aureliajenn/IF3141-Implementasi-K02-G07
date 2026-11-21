@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="maison_correction_view_tree" model="ir.ui.view">
+        <field name="name">maison.maintenance.correction.tree</field>
+        <field name="model">maison.maintenance.correction</field>
+        <field name="arch" type="xml">
+            <tree string="Catatan Koreksi" create="0" edit="0" delete="0">
+                <field name="correction_time"/>
+                <field name="object_type"/>
+                <field name="cost_id"/>
+                <field name="request_id"/>
+                <field name="field_label"/>
+                <field name="old_value"/>
+                <field name="new_value"/>
+                <field name="reason"/>
+                <field name="user_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="maison_correction_view_form" model="ir.ui.view">
+        <field name="name">maison.maintenance.correction.form</field>
+        <field name="model">maison.maintenance.correction</field>
+        <field name="arch" type="xml">
+            <form string="Koreksi">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="object_type" invisible="1"/>
+                            <field name="cost_id" invisible="object_type != 'cost'"
+                                   required="object_type == 'cost'"/>
+                            <field name="request_id" invisible="object_type != 'request'"
+                                   required="object_type == 'request'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group invisible="object_type != 'cost'">
+                            <field name="new_amount"/>
+                            <field name="new_cost_type"/>
+                        </group>
+                        <group invisible="object_type != 'request'">
+                            <field name="field_label" required="object_type == 'request'"/>
+                            <field name="old_value"/>
+                            <field name="new_value" required="object_type == 'request'"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="reason" placeholder="Wajib diisi: jelaskan penyebab dan isi koreksi"/>
+                    </group>
+                    <div class="text-muted">
+                        Nilai awal tidak ditimpa. Koreksi tersimpan permanen dan tidak dapat diubah atau dihapus.
+                        Biaya yang dikoreksi kembali berstatus Menunggu Pemeriksaan.
+                    </div>
+                </sheet>
+                <footer>
+                    <button string="Simpan Koreksi" special="save" class="btn-primary"/>
+                    <button string="Batal" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="maison_action_correction" model="ir.actions.act_window">
+        <field name="name">Catatan Koreksi</field>
+        <field name="res_model">maison.maintenance.correction</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Belum ada koreksi</p>
+            <p>Koreksi dicatat dari tombol Koreksi Biaya pada form biaya atau tab Koreksi pada form pekerjaan.</p>
+        </field>
+    </record>
+</odoo>
