@@ -1,0 +1,5 @@
+name,category_id,maintenance_team_id,technician_user_id,location,model,serial_no,note
+AC Split Ruang VIP,Pendingin Ruangan (AC),Engineering & Maintenance,Mitchell Admin,Ruang VIP,AC Split 1.5 PK,VIP-AC-001,"Cuci filter setiap bulan dan servis besar setiap 6 bulan."
+Lampu & Penerangan Area Outdoor,Listrik & Penerangan,Engineering & Maintenance,Mitchell Admin,Outdoor - Area Merokok,Lampu Taman LED,OUT-LMP-001,"Periksa fitting dan kabel dari kelembapan setiap 3 bulan."
+Pencahayaan Photobox 1,Listrik & Penerangan,Engineering & Maintenance,Mitchell Admin,Photobox,Lampu Studio LED,PBX-LMP-001,"Periksa kestabilan lampu dan kabel setiap 3 bulan."
+AC Cloud Room,Pendingin Ruangan (AC),Engineering & Maintenance,Mitchell Admin,Cloud Room,AC Split 1 PK,CLD-AC-001,"Cuci filter setiap bulan dan servis besar setiap 6 bulan."

@@ -1,0 +1,12 @@
+name,login,email,password,groups_id/id
+Koordinator Maintenance,koordinator.mt@maisondelasol.test,koordinator.mt@maisondelasol.test,Maison2026!,"base.group_user,maintenance.group_equipment_manager"
+Manajer Maintenance,manajer.mt@maisondelasol.test,manajer.mt@maisondelasol.test,Maison2026!,"base.group_user,maintenance.group_equipment_manager"
+Teknisi Gedung 1,teknisi1@maisondelasol.test,teknisi1@maisondelasol.test,Maison2026!,base.group_user
+Teknisi Gedung 2,teknisi2@maisondelasol.test,teknisi2@maisondelasol.test,Maison2026!,base.group_user
+Head Bar,headbar@maisondelasol.test,headbar@maisondelasol.test,Maison2026!,base.group_user
+Head Chef,headchef@maisondelasol.test,headchef@maisondelasol.test,Maison2026!,base.group_user
+Manajer Restoran,restoran@maisondelasol.test,restoran@maisondelasol.test,Maison2026!,base.group_user
+Manajer Operasional,operasional@maisondelasol.test,operasional@maisondelasol.test,Maison2026!,base.group_user
+Purchasing,purchasing@maisondelasol.test,purchasing@maisondelasol.test,Maison2026!,base.group_user
+General Manager,gm@maisondelasol.test,gm@maisondelasol.test,Maison2026!,base.group_user
+Admin Sistem,admin.sistem@maisondelasol.test,admin.sistem@maisondelasol.test,Maison2026!,"base.group_user,base.group_system"

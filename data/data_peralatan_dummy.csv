@@ -1,0 +1,11 @@
+name,category_id,maintenance_team_id,technician_user_id,location,model,serial_no,note
+Mesin Espresso Bar 1,Mesin Kopi & Espresso,Engineering & Maintenance,Mitchell Admin,Bar,Espresso 2 Group,BAR-ESP-001,"Peralatan bertekanan. Periksa katup dan tekanan boiler setiap bulan."
+Grinder Bar 1,Grinder & Peralatan Bar,Engineering & Maintenance,Mitchell Admin,Bar,Grinder On-Demand 64mm,BAR-GRD-001,"Periksa dan ganti burr sesuai pemakaian."
+Kompor Gas 4 Tungku,Kompor & Peralatan Gas,Engineering & Maintenance,Mitchell Admin,Dapur,Kompor Gas 4 Burner,DPR-KMP-001,"Peralatan berbahan gas. Periksa selang dan regulator setiap bulan."
+Oven Konveksi,Oven & Peralatan Panggang,Engineering & Maintenance,Mitchell Admin,Dapur,Oven Konveksi 5 Rak,DPR-OVN-001,"Daya listrik besar. Periksa elemen pemanas dan kipas setiap 3 bulan."
+Chiller Display,Lemari Pendingin & Freezer,Engineering & Maintenance,Mitchell Admin,Bar,Chiller Display Kaca 2 Pintu,BAR-CHL-001,"Periksa suhu dan karet pintu setiap bulan."
+Freezer Dapur,Lemari Pendingin & Freezer,Engineering & Maintenance,Mitchell Admin,Dapur,Freezer Chest 500L,DPR-FRZ-001,"Periksa suhu dan bersihkan kondensor setiap 3 bulan."
+Ice Maker,Mesin Es,Engineering & Maintenance,Mitchell Admin,Bar,Ice Maker Under Counter,BAR-ICE-001,"Bersihkan filter air dan lakukan descaling setiap bulan."
+AC Split Indoor 1,AC & Ventilasi,Engineering & Maintenance,Mitchell Admin,Area Indoor,AC Split 2 PK,IND-AC-001,"Cuci filter setiap bulan dan servis besar setiap 6 bulan."
+Hood Exhaust Dapur,AC & Ventilasi,Engineering & Maintenance,Mitchell Admin,Dapur,Exhaust Hood Stainless,DPR-HOD-001,"Bersihkan filter lemak setiap 2 minggu."
+Panel Listrik Utama,Listrik & Penerangan,Engineering & Maintenance,Mitchell Admin,Ruang Panel,Panel Distribusi 3 Phase,UTL-PNL-001,"Periksa kekencangan terminal dan suhu MCB setiap 6 bulan."

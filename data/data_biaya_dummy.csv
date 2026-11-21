@@ -1,0 +1,12 @@
+request_id,date,cost_type,amount,note,receipt_filename,check_status,checker_id,check_time
+Tekanan boiler espresso tidak stabil,2026-08-14,suku_cadang,450000,Seal boiler,nota_001.pdf,checked,Koordinator Maintenance,2026-08-14 17:00:00
+Tekanan boiler espresso tidak stabil,2026-08-14,jasa_vendor,750000,Jasa teknisi vendor,nota_002.pdf,checked,Koordinator Maintenance,2026-08-14 17:00:00
+Tekanan boiler turun kembali setelah perbaikan,2026-10-07,suku_cadang,1250000,Katup tekanan,nota_003.pdf,checked,Koordinator Maintenance,2026-10-07 17:00:00
+Tekanan boiler turun kembali setelah perbaikan,2026-10-07,jasa_vendor,750000,Jasa teknisi vendor,nota_004.pdf,checked,Koordinator Maintenance,2026-10-07 17:00:00
+Tekanan boiler turun kembali setelah perbaikan,2026-10-07,transportasi,150000,Transport teknisi vendor,nota_005.pdf,checked,Koordinator Maintenance,2026-10-07 17:00:00
+Tekanan boiler kembali tidak stabil (ketiga kali),2026-11-09,jasa_vendor,500000,Biaya pemeriksaan awal vendor,nota_006.pdf,pending,,
+Suhu freezer dapur naik,2026-09-21,suku_cadang,85000,Cairan pembersih kondensor,nota_007.pdf,checked,Koordinator Maintenance,2026-09-21 17:00:00
+Servis besar AC Ruang VIP,2026-10-15,jasa_vendor,350000,Jasa servis 6 bulanan,nota_008.pdf,checked,Koordinator Maintenance,2026-10-15 17:00:00
+Servis besar AC Ruang VIP,2026-10-15,suku_cadang,275000,Isi ulang freon,nota_009.pdf,checked,Koordinator Maintenance,2026-10-15 17:00:00
+Suhu chiller display tidak dingin,2026-11-04,jasa_vendor,400000,Jasa pembersihan kompresor,nota_010.pdf,pending,,
+Suhu chiller display tidak dingin,2026-11-04,suku_cadang,180000,Kapasitor,nota_011.pdf,pending,,
