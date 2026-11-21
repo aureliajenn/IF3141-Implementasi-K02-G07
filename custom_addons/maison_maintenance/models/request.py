@@ -1,0 +1,437 @@
+# -*- coding: utf-8 -*-
+from datetime import timedelta
+
+from markupsafe import Markup
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
+
+from .stage import STAGE_ROLES
+
+CONDITIONS = [
+    ('baik', 'Baik'),
+    ('perlu_perhatian', 'Perlu Perhatian'),
+    ('rusak', 'Rusak'),
+    ('tidak_aman', 'Tidak Aman (Tidak Dapat Digunakan)'),
+]
+
+JOB_TYPES = [
+    ('corrective', 'Korektif'),
+    ('preventive', 'Preventif'),
+    ('inspection', 'Inspeksi'),
+]
+
+VERIFY_RESULTS = [
+    ('accepted', 'Diterima'),
+    ('rejected', 'Ditolak'),
+]
+
+# Penanda pada status Menunggu Verifikasi (diturunkan dari data verifikasi dan konfirmasi).
+VERIFICATION_MARKERS = [
+    ('wait_both', 'Menunggu verifikasi Coordinator dan konfirmasi pengguna peralatan'),
+    ('wait_verify', 'Menunggu verifikasi Engineering & Maintenance Coordinator'),
+    ('wait_confirm', 'Menunggu konfirmasi pengguna peralatan'),
+]
+
+# Perpindahan status yang sah, mengikuti State Transition Diagram (QR-01).
+TRANSITIONS = {
+    'new': {'scheduled', 'in_progress', 'cancelled'},
+    'scheduled': {'in_progress', 'overdue', 'cancelled'},
+    'in_progress': {'verification', 'overdue'},
+    'overdue': {'in_progress', 'verification'},
+    'verification': {'done', 'in_progress'},
+    'done': set(),
+    'cancelled': set(),
+}
+
+
+class MaisonMaintenanceStatusLog(models.Model):
+    """Tabel Log Perubahan Status (D-08)."""
+    _name = 'maison.maintenance.status.log'
+    _description = 'Log Perubahan Status Pekerjaan'
+    _order = 'change_time desc, id desc'
+
+    request_id = fields.Many2one('maintenance.request', string='Pekerjaan', required=True,
+                                 ondelete='cascade', index=True)
+    change_time = fields.Datetime('Waktu Perubahan', required=True, default=fields.Datetime.now)
+    stage_id = fields.Many2one('maintenance.stage', string='Status', required=True,
+                               ondelete='restrict')
+    cancel_reason = fields.Text('Alasan Pembatalan')
+    user_id = fields.Many2one('res.users', string='Diubah Oleh')
+
+
+class MaintenanceRequest(models.Model):
+    _inherit = 'maintenance.request'
+
+    stage_role = fields.Selection(related='stage_id.maison_role', string='Peran Status')
+    # Teks nama peralatan untuk kolom daftar (tanpa aturan domain yang bergantung company_id).
+    equipment_name = fields.Char(related='equipment_id.name', string='Peralatan')
+
+    # Laporan kerusakan (D-04)
+    incident_time = fields.Datetime('Waktu Kejadian')
+    incident_location = fields.Char('Lokasi Kejadian')
+    impact = fields.Char('Dampak Operasional')
+
+    # Hasil inspeksi dan perbaikan (D-05)
+    inspection_date = fields.Date('Tanggal Pemeriksaan', copy=False)
+    inspection_result = fields.Text('Hasil Inspeksi', copy=False)
+    equipment_condition = fields.Selection(CONDITIONS, string='Kondisi Peralatan', copy=False)
+    damage_findings = fields.Text('Temuan Kerusakan', copy=False)
+    repair_action = fields.Text('Tindakan Perbaikan', copy=False)
+    executor_type = fields.Selection(
+        [('internal', 'Internal'), ('vendor', 'Vendor')], string='Pelaksana', default='internal')
+    vendor_id = fields.Many2one('res.partner', string='Vendor Servis')
+    finish_date = fields.Date('Tanggal Selesai', copy=False)
+    equipment_ready = fields.Boolean('Peralatan Siap Dipakai', copy=False)
+    ready_confirm_time = fields.Datetime('Waktu Konfirmasi Kesiapan', readonly=True, copy=False)
+    ready_confirmer_id = fields.Many2one('res.users', string='Dikonfirmasi Oleh', readonly=True,
+                                         copy=False)
+    # Jenis pekerjaan dan bukti kondisi (FR-06)
+    job_type = fields.Selection(JOB_TYPES, string='Jenis Pekerjaan', compute='_compute_job_type',
+                                store=True, readonly=False, copy=False)
+    condition_evidence = fields.Binary('Bukti Kondisi Peralatan', attachment=True, copy=False)
+    condition_evidence_filename = fields.Char('Nama Berkas Bukti Kondisi', copy=False)
+    # Verifikasi oleh Engineering & Maintenance Coordinator (FR-05)
+    verify_result = fields.Selection(VERIFY_RESULTS, string='Hasil Verifikasi', readonly=True,
+                                     copy=False)
+    verifier_id = fields.Many2one('res.users', string='Diverifikasi Oleh', readonly=True,
+                                  copy=False)
+    verify_time = fields.Datetime('Waktu Verifikasi', readonly=True, copy=False)
+    verification_marker = fields.Selection(VERIFICATION_MARKERS, string='Penanda',
+                                           compute='_compute_verification_marker')
+    correction_ids = fields.One2many('maison.maintenance.correction', 'request_id',
+                                     string='Koreksi')
+    cancel_reason = fields.Text('Alasan Pembatalan', copy=False)
+    last_reminder_date = fields.Date('Pengingat Terakhir', copy=False, readonly=True)
+
+    # Biaya (D-06) dan log status (D-08)
+    cost_ids = fields.One2many('maison.maintenance.cost', 'request_id', string='Biaya')
+    maison_currency_id = fields.Many2one('res.currency', related='company_id.currency_id')
+    total_cost = fields.Monetary('Total Biaya (Sudah Diperiksa)', compute='_compute_total_cost',
+                                 store=True, currency_field='maison_currency_id')
+    pending_cost = fields.Monetary('Biaya Menunggu Pemeriksaan', compute='_compute_total_cost',
+                                   store=True, currency_field='maison_currency_id')
+    status_log_ids = fields.One2many('maison.maintenance.status.log', 'request_id',
+                                     string='Riwayat Status', copy=False)
+
+    # ------------------------------------------------------------------
+    # Compute / onchange
+    # ------------------------------------------------------------------
+    @api.depends('cost_ids.effective_amount', 'cost_ids.check_status')
+    def _compute_total_cost(self):
+        # Rekap hanya memuat biaya yang sudah diperiksa; sisanya dipisah (FR-07, FR-08).
+        for rec in self:
+            costs = rec.sudo().cost_ids
+            rec.total_cost = sum(
+                costs.filtered(lambda c: c.check_status == 'checked').mapped('effective_amount'))
+            rec.pending_cost = sum(
+                costs.filtered(lambda c: c.check_status != 'checked').mapped('effective_amount'))
+
+    @api.depends('maintenance_type')
+    def _compute_job_type(self):
+        for rec in self:
+            if rec.maintenance_type == 'preventive':
+                if rec.job_type != 'inspection':
+                    rec.job_type = 'preventive'
+            else:
+                rec.job_type = 'corrective'
+
+    @api.depends('stage_id.maison_role', 'verify_result', 'equipment_ready')
+    def _compute_verification_marker(self):
+        for rec in self:
+            marker = False
+            if rec.stage_id.maison_role == 'verification':
+                verified = rec.verify_result == 'accepted'
+                if not verified and not rec.equipment_ready:
+                    marker = 'wait_both'
+                elif not verified:
+                    marker = 'wait_verify'
+                elif not rec.equipment_ready:
+                    marker = 'wait_confirm'
+            rec.verification_marker = marker
+
+    @api.onchange('equipment_id')
+    def _onchange_equipment_id_maison(self):
+        if self.equipment_id:
+            self.vendor_id = self.equipment_id.partner_id
+            self.incident_location = self.equipment_id.location
+
+    # ------------------------------------------------------------------
+    # Create / write / unlink
+    # ------------------------------------------------------------------
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get('equipment_ready'):
+                if not vals.get('ready_confirm_time'):
+                    vals['ready_confirm_time'] = fields.Datetime.now()
+                if not vals.get('ready_confirmer_id'):
+                    vals['ready_confirmer_id'] = self.env.uid
+        records = super().create(vals_list)
+        for rec in records:
+            rec._maison_log_status()
+        records._maison_sync_unsafe_condition()
+        return records
+
+    def write(self, vals):
+        stage_changed = 'stage_id' in vals
+        old_stages = {}
+        if stage_changed:
+            # 'archive' ditulis oleh tombol Batalkan / Buka Kembali bawaan Odoo.
+            if 'archive' not in vals:
+                self._maison_validate_stage_change(vals)
+            old_stages = {rec.id: rec.stage_id.id for rec in self}
+            new_stage = self.env['maintenance.stage'].browse(vals['stage_id'])
+            if new_stage.maison_role == 'verification' and any(
+                    rec.stage_id != new_stage for rec in self):
+                # Setiap pengajuan ke Menunggu Verifikasi memulai verifikasi dan konfirmasi baru.
+                vals = dict(vals)
+                for key in ('verify_result', 'verifier_id', 'verify_time',
+                            'ready_confirmer_id', 'ready_confirm_time', 'equipment_ready'):
+                    vals.setdefault(key, False)
+        if vals.get('equipment_ready'):
+            vals = dict(vals)
+            vals.setdefault('ready_confirm_time', fields.Datetime.now())
+            vals.setdefault('ready_confirmer_id', self.env.uid)
+
+        res = super().write(vals)
+
+        if stage_changed:
+            for rec in self:
+                if old_stages.get(rec.id) != rec.stage_id.id:
+                    rec._maison_log_status()
+                    if rec.stage_id.maison_role == 'done':
+                        rec._maison_finish()
+        if vals.get('equipment_condition') == 'tidak_aman':
+            self._maison_sync_unsafe_condition()
+        return res
+
+    def unlink(self):
+        for rec in self:
+            if rec.stage_id.maison_role in ('done', 'cancelled'):
+                raise UserError(_(
+                    'Riwayat pekerjaan yang sudah ditutup tidak boleh dihapus. '
+                    'Pekerjaan "%s" dapat diarsipkan bila perlu.', rec.name))
+        return super().unlink()
+
+    # ------------------------------------------------------------------
+    # Helpers
+    # ------------------------------------------------------------------
+    def _maison_validate_stage_change(self, vals):
+        new_stage = self.env['maintenance.stage'].browse(vals['stage_id'])
+        new_role = new_stage.maison_role
+        if not new_role:
+            return
+        labels = dict(STAGE_ROLES)
+        for rec in self:
+            if rec.stage_id == new_stage:
+                continue
+            old_role = rec.stage_id.maison_role
+
+            def val(fname, rec=rec):
+                return vals[fname] if fname in vals else rec[fname]
+
+            if old_role and new_role not in TRANSITIONS.get(old_role, set()):
+                raise ValidationError(_(
+                    'Perpindahan status dari "%(old)s" ke "%(new)s" tidak diperbolehkan '
+                    'untuk pekerjaan "%(name)s".',
+                    old=labels[old_role], new=labels[new_role], name=rec.name))
+
+            if new_role == 'cancelled' and not (val('cancel_reason') or '').strip():
+                raise ValidationError(_(
+                    'Isi "Alasan Pembatalan" sebelum membatalkan pekerjaan "%s".', rec.name))
+
+            if new_role in ('verification', 'done'):
+                missing = []
+                if not val('inspection_result'):
+                    missing.append(_('Hasil Inspeksi'))
+                if not val('equipment_condition'):
+                    missing.append(_('Kondisi Peralatan'))
+                if new_role == 'done':
+                    if val('job_type') == 'corrective' and not val('repair_action'):
+                        missing.append(_('Tindakan Perbaikan'))
+                    if val('verify_result') != 'accepted':
+                        missing.append(_('Verifikasi (Diterima) oleh Engineering & Maintenance Coordinator'))
+                    if not val('equipment_ready'):
+                        missing.append(_('Konfirmasi "Peralatan Siap Dipakai" oleh pengguna peralatan'))
+                if missing:
+                    raise ValidationError(_(
+                        'Pekerjaan "%(name)s" belum dapat dipindah ke "%(new)s". '
+                        'Lengkapi dahulu: %(missing)s.',
+                        name=rec.name, new=labels[new_role], missing=', '.join(missing)))
+                if new_role == 'done' and val('equipment_condition') == 'tidak_aman':
+                    raise ValidationError(_(
+                        'Pekerjaan "%s" tidak dapat diselesaikan karena kondisi peralatan '
+                        'masih Tidak Aman.', rec.name))
+
+    # ------------------------------------------------------------------
+    # Verifikasi, konfirmasi, dan penutupan pekerjaan (FR-05)
+    # ------------------------------------------------------------------
+    def _maison_stage_by_role(self, role):
+        return self.env['maintenance.stage'].search([('maison_role', '=', role)], limit=1)
+
+    def _maison_try_close(self):
+        """Pekerjaan ditutup otomatis bila verifikasi diterima dan konfirmasi tercatat."""
+        done_stage = self._maison_stage_by_role('done')
+        if not done_stage:
+            return
+        for rec in self:
+            if (rec.stage_id.maison_role == 'verification'
+                    and rec.verify_result == 'accepted' and rec.equipment_ready):
+                rec.sudo().write({'stage_id': done_stage.id})
+
+    def action_maison_verify(self):
+        """Coordinator menerima hasil pekerjaan."""
+        if not self.env.user.has_group('maintenance.group_equipment_manager'):
+            raise UserError(_('Hanya Engineering & Maintenance Coordinator yang dapat memverifikasi.'))
+        for rec in self:
+            if rec.stage_id.maison_role != 'verification':
+                raise UserError(_(
+                    'Pekerjaan "%s" harus berstatus Menunggu Verifikasi.', rec.name))
+            missing = []
+            if not rec.inspection_result:
+                missing.append(_('Hasil Inspeksi'))
+            if not rec.equipment_condition:
+                missing.append(_('Kondisi Peralatan'))
+            if rec.job_type == 'corrective' and not rec.repair_action:
+                missing.append(_('Tindakan Perbaikan'))
+            if missing:
+                raise UserError(_(
+                    'Catatan pekerjaan "%(name)s" belum lengkap: %(missing)s.',
+                    name=rec.name, missing=', '.join(missing)))
+            rec.write({
+                'verify_result': 'accepted',
+                'verifier_id': self.env.uid,
+                'verify_time': fields.Datetime.now(),
+            })
+            rec._maison_try_close()
+        return True
+
+    def action_maison_reject(self):
+        """Coordinator menolak hasil pekerjaan; pekerjaan kembali ke Dalam Pengerjaan."""
+        if not self.env.user.has_group('maintenance.group_equipment_manager'):
+            raise UserError(_('Hanya Engineering & Maintenance Coordinator yang dapat memverifikasi.'))
+        progress = self._maison_stage_by_role('in_progress')
+        if not progress:
+            raise UserError(_('Tahapan dengan Peran Status "Dalam Pengerjaan" belum ada.'))
+        for rec in self:
+            if rec.stage_id.maison_role != 'verification':
+                raise UserError(_(
+                    'Pekerjaan "%s" harus berstatus Menunggu Verifikasi.', rec.name))
+            rec.write({
+                'verify_result': 'rejected',
+                'verifier_id': self.env.uid,
+                'verify_time': fields.Datetime.now(),
+            })
+            rec.write({'stage_id': progress.id})
+        return True
+
+    def action_maison_confirm_ready(self):
+        """Pengguna peralatan (Head Bar atau Head Chef) mengonfirmasi peralatan siap."""
+        user = self.env.user
+        if not (user.has_group('maison_maintenance.group_ready_confirmer')
+                or user.has_group('base.group_system')):
+            raise UserError(_(
+                'Hanya pengguna peralatan (Head Bar atau Head Chef) yang dapat mengonfirmasi kesiapan.'))
+        for rec in self:
+            if rec.stage_id.maison_role != 'verification':
+                raise UserError(_(
+                    'Pekerjaan "%s" harus berstatus Menunggu Verifikasi.', rec.name))
+            rec.sudo().write({
+                'equipment_ready': True,
+                'ready_confirmer_id': self.env.uid,
+                'ready_confirm_time': fields.Datetime.now(),
+            })
+            rec._maison_try_close()
+        return True
+
+    def action_open_correction(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Koreksi Pekerjaan'),
+            'res_model': 'maison.maintenance.correction',
+            'view_mode': 'form',
+            'target': 'new',
+            'context': {'default_object_type': 'request', 'default_request_id': self.id},
+        }
+
+    def _maison_log_status(self):
+        self.ensure_one()
+        if not self.stage_id:
+            return
+        reason = self.cancel_reason if self.stage_id.maison_role == 'cancelled' else False
+        self.env['maison.maintenance.status.log'].sudo().create({
+            'request_id': self.id,
+            'stage_id': self.stage_id.id,
+            'cancel_reason': reason,
+            'user_id': self.env.uid,
+        })
+
+    def _maison_finish(self):
+        self.ensure_one()
+        if not self.finish_date:
+            self.write({'finish_date': fields.Date.context_today(self)})
+        if self.equipment_id and self.equipment_condition:
+            self.equipment_id.sudo().write({'condition': self.equipment_condition})
+
+    def _maison_sync_unsafe_condition(self):
+        """CR-05: peralatan yang dinyatakan tidak aman langsung tidak dapat digunakan."""
+        for rec in self:
+            if rec.equipment_id and rec.equipment_condition == 'tidak_aman':
+                rec.equipment_id.sudo().write({'condition': 'tidak_aman'})
+
+    # ------------------------------------------------------------------
+    # Penjadwal harian: status Terlambat otomatis + pengingat
+    # ------------------------------------------------------------------
+    @api.model
+    def _cron_update_overdue_and_remind(self):
+        now = fields.Datetime.now()
+        today = fields.Date.context_today(self)
+        param = self.env['ir.config_parameter'].sudo()
+        try:
+            days = int(param.get_param('maison_maintenance.reminder_days', 1))
+        except ValueError:
+            days = 1
+
+        # 1) Jadwal yang lewat tenggat berpindah ke status Terlambat (DF-05)
+        overdue_stage = self.env['maintenance.stage'].search(
+            [('maison_role', '=', 'overdue')], limit=1)
+        if overdue_stage:
+            late = self.search([
+                ('archive', '=', False),
+                ('schedule_date', '<', now),
+                ('stage_id.maison_role', 'in', ('scheduled', 'in_progress')),
+            ])
+            if late:
+                late.write({'stage_id': overdue_stage.id})
+
+        # 2) Pengingat ke teknisi (FR-03, DF-04), maksimal sekali per hari per pekerjaan
+        to_remind = self.search([
+            ('archive', '=', False),
+            ('user_id', '!=', False),
+            ('schedule_date', '!=', False),
+            ('schedule_date', '<=', now + timedelta(days=days)),
+            ('stage_id.maison_role', 'in', ('scheduled', 'in_progress', 'overdue')),
+            '|', ('last_reminder_date', '=', False), ('last_reminder_date', '<', today),
+        ])
+        for rec in to_remind:
+            is_late = rec.schedule_date < now
+            when = fields.Datetime.context_timestamp(rec, rec.schedule_date).strftime('%d/%m/%Y %H:%M')
+            body = Markup(
+                '<p>Pengingat pemeliharaan (%s): <b>%s</b> untuk peralatan <b>%s</b>, '
+                'jadwal %s.</p>'
+            ) % (
+                'TERLAMBAT' if is_late else 'segera jatuh tempo',
+                rec.name,
+                rec.equipment_id.name or '-',
+                when,
+            )
+            rec.with_context(mail_notrack=True).message_post(
+                body=body,
+                subject=_('Pengingat: %s', rec.name),
+                partner_ids=[rec.user_id.partner_id.id],
+                message_type='comment',
+                subtype_xmlid='mail.mt_comment',
+            )
+            rec.with_context(mail_notrack=True).write({'last_reminder_date': today})
