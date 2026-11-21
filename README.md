@@ -1,6 +1,6 @@
-# IF3141 Sistem Informasi — Template Odoo
+# IF3141 Sistem Informasi — Sistem Maintenance Peralatan
 
-Template tugas besar IF3141: Odoo 17 + PostgreSQL 16 lewat Docker. Yang Anda buat adalah **modul (addon)** Odoo. Contoh modul yang benar ada di `custom_addons/starter_cats`.
+Sistem maintenance peralatan untuk maison De La Sol, dibangun sebagai addon Odoo 17. Repository ini mempertahankan infrastruktur template IF3141 (Odoo 17 + PostgreSQL 16 lewat Docker) dan menambahkan addon produksi `maison_maintenance` di `custom_addons/`.
 
 ## Prasyarat
 
@@ -15,7 +15,14 @@ cp .env.example .env        # Windows: copy .env.example .env
 docker compose up -d
 ```
 
-Buka http://localhost:8069. Pada start pertama Odoo membuat database `odoo_app` (nama dari `ODOO_DB_NAME`); tunggu beberapa saat sampai halaman login muncul. Login awal: `admin` / `admin`. **Ganti password admin** setelah login.
+Buka http://localhost:8069. Pada start pertama Odoo membuat database `odoo_app` (nama dari `ODOO_DB_NAME`) yang masih kosong; tunggu sampai halaman login muncul. Lalu pasang addon, yang sekaligus memuat data master dan data contoh dari XML:
+
+```bash
+docker compose run --rm web odoo -d odoo_app -i maison_maintenance --stop-after-init
+docker compose restart web
+```
+
+Refresh http://localhost:8069. Login awal: `admin` / `admin` (ganti password admin setelah login), atau akun contoh seperti `koordinator.mt@maisondelasol.test` / `Maison2026!` (daftar lengkap di `custom_addons/maison_maintenance/README.md`).
 
 ## Commands
 
@@ -26,8 +33,8 @@ Buka http://localhost:8069. Pada start pertama Odoo membuat database `odoo_app` 
 | Berhenti (data tetap) | `docker compose down` |
 | Berhenti dan **MENGHAPUS data** | `docker compose down -v` |
 | Setelah mengubah Python | `docker compose restart web` |
-| Install modul | `docker compose run --rm web odoo -d odoo_app -i starter_cats --stop-after-init` |
-| Upgrade modul | `docker compose run --rm web odoo -d odoo_app -u starter_cats --stop-after-init` |
+| Install modul | `docker compose run --rm web odoo -d odoo_app -i maison_maintenance --stop-after-init` |
+| Upgrade modul | `docker compose run --rm web odoo -d odoo_app -u maison_maintenance --stop-after-init` |
 | Test modul | `docker compose run --rm web odoo -d odoo_test -i starter_cats --test-enable --test-tags /starter_cats --stop-after-init --without-demo=all` |
 | Backup database | `./scripts/export_db.sh` (Windows: `scripts\export_db.cmd`) |
 | Restore database | `./scripts/import_db.sh` (Windows: `scripts\import_db.cmd`) |
@@ -42,13 +49,16 @@ Catatan:
 ## Data: XML untuk tim, dump untuk pribadi
 
 - Data awal atau referensi yang dipakai bersama tim (jenis, kategori, konfigurasi) ditulis sebagai **XML** di modul: `data/` (mis. `noupdate="1"`) dan `demo/` untuk data contoh. XML masuk git, bisa di-review, dan hasilnya sama di setiap mesin. Lihat `custom_addons/starter_cats/data/seed_data.xml`.
+- Untuk `maison_maintenance`: `data/master_data.xml` berisi tujuh tahapan, tim, dan kategori peralatan; `data/sample_data.xml` berisi akun, vendor, peralatan, pekerjaan, dan biaya contoh. Contoh ditaruh di `data/`, bukan `demo/`, karena compose membuat database dengan `--without-demo=all` sehingga file `demo/` tidak pernah dimuat. Untuk produksi, hapus baris `data/sample_data.xml` dari `__manifest__.py`.
+- Keduanya `noupdate="1"`: dimuat sekali saat addon dipasang dan tidak menimpa perubahan manual saat **Upgrade modul**. Perubahan pada seed hanya berlaku pada database baru; untuk database lama, ubah lewat UI.
 - **Dump database** (`scripts/export_db`) hanya untuk backup pribadi atau memindahkan state sementara. Dump tidak di-commit dan tidak bisa di-review.
 
 ## Struktur folder
 
 | Path | Isi |
 |---|---|
-| `custom_addons/` | Modul Anda (di-mount ke `/mnt/extras-addons`) |
+| `custom_addons/` | Addon Odoo (di-mount ke `/mnt/extras-addons`), termasuk `maison_maintenance` |
+| `data/` | CSV data dummy untuk impor manual (opsional); lihat `data/README.md`. Seed utama ada di `custom_addons/maison_maintenance/data/*.xml` |
 | `config/odoo.conf` | Konfigurasi Odoo untuk development |
 | `config/odoo.prod.conf.example` | Contoh konfigurasi deployment (tidak dipakai compose) |
 | `dump/` | Hasil backup (di-ignore git) |
@@ -57,7 +67,13 @@ Catatan:
 | `DATA.md` | Pemetaan data pribadi untuk sistem Anda |
 | `.env.example` | Contoh variabel lingkungan; salin ke `.env` |
 
-## Modul starter: `starter_cats`
+## Modul aplikasi: `maison_maintenance`
+
+`maison_maintenance` memperluas modul bawaan Odoo **Maintenance** dan mencakup laporan kerusakan, inspeksi dan verifikasi, konfirmasi kesiapan peralatan, biaya dan koreksi, aturan tahapan, pengingat otomatis, serta kandidat penggantian. Detail fitur dan hak akses ada di `custom_addons/maison_maintenance/README.md`.
+
+Memasang addon (`-i maison_maintenance`) langsung membuat data master dan data contoh dari XML, jadi tidak perlu impor CSV atau restore database. CSV di `data/` tetap disimpan sebagai cadangan impor manual; lihat `data/README.md`.
+
+## Modul contoh: `starter_cats`
 
 Contoh modul (domain kucing) berisi model dengan chatter, state machine dengan guard, constraint, group + ACL + record rule, view `<tree>`/form/search, data awal (`noupdate`), data demo, dan test. Pasang dengan perintah **Install modul** di atas; bila modul belum muncul di **Apps**, pilih **Update Apps List**.
 
