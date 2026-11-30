@@ -35,7 +35,7 @@
                             class="btn-primary" invisible="check_status == 'checked'"
                             groups="maintenance.group_equipment_manager"/>
                     <button name="action_open_correction" type="object" string="Koreksi Biaya"
-                            invisible="not is_locked"
+                            invisible="not id"
                             groups="maintenance.group_equipment_manager,maison_maintenance.group_cost_recorder"/>
                     <field name="check_status" widget="statusbar"/>
                 </header>
