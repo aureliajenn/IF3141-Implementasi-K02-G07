@@ -115,6 +115,11 @@ class MaintenanceRequest(models.Model):
         'Alasan Keterlambatan', copy=False, tracking=True,
         help='Wajib diisi sebelum pekerjaan berstatus Terlambat dilanjutkan, misalnya menunggu '
              'vendor servis atau suku cadang. Dibahas bersama petugas sebelum evaluasi (CR-02).')
+    # Perkiraan selesai untuk area operasional (IW-07, DF-14)
+    estimated_finish = fields.Date(
+        'Perkiraan Selesai', copy=False, tracking=True,
+        help='Perkiraan tanggal peralatan dapat dipakai kembali. Ditampilkan kepada pelapor '
+             'area operasional sebagai status ketersediaan peralatan.')
     # Persetujuan waktu pelaksanaan oleh Operational Manager (UC-02, OW-04)
     ops_impact = fields.Boolean(
         'Berdampak pada Operasional', copy=False, tracking=True,

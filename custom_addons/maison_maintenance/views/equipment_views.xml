@@ -13,6 +13,7 @@
             <xpath expr="//field[@name='location']" position="after">
                 <field name="condition"/>
                 <field name="availability"/>
+                <field name="estimated_ready_date" invisible="availability == 'tersedia'"/>
                 <field name="safety_critical"/>
             </xpath>
 
@@ -45,6 +46,8 @@
                 <field name="location"/>
                 <field name="condition"/>
                 <field name="availability"/>
+                <field name="estimated_ready_date" optional="show"/>
+                <field name="safety_critical" optional="show"/>
             </xpath>
         </field>
     </record>

@@ -40,6 +40,9 @@
             <xpath expr="//field[@name='equipment_id']" position="attributes">
                 <attribute name="required">1</attribute>
             </xpath>
+            <xpath expr="//field[@name='schedule_date']" position="after">
+                <field name="estimated_finish"/>
+            </xpath>
             <xpath expr="//field[@name='priority']" position="after">
                 <field name="job_type"/>
                 <field name="ops_impact"/>
@@ -172,6 +175,7 @@
             </xpath>
             <xpath expr="//field[@name='user_id']" position="after">
                 <field name="schedule_date"/>
+                <field name="estimated_finish" optional="show"/>
             </xpath>
         </field>
     </record>

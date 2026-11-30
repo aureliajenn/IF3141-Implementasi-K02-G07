@@ -28,6 +28,9 @@ class MaintenanceEquipment(models.Model):
         ('dalam_perbaikan', 'Dalam Perbaikan'),
         ('tidak_dapat_digunakan', 'Tidak Dapat Digunakan'),
     ], string='Ketersediaan', compute='_compute_availability')
+    estimated_ready_date = fields.Date(
+        'Perkiraan Siap Dipakai', compute='_compute_availability',
+        help='Perkiraan selesai dari pekerjaan perbaikan yang sedang berjalan (IW-07).')
 
     maison_currency_id = fields.Many2one('res.currency', related='company_id.currency_id')
     repair_count = fields.Integer('Jumlah Perbaikan (Korektif Ditutup)', compute='_compute_maison_stats')
@@ -53,16 +56,18 @@ class MaintenanceEquipment(models.Model):
             return 2
 
     @api.depends('condition', 'maintenance_ids.stage_id', 'maintenance_ids.stage_id.maison_role',
-                 'maintenance_ids.maintenance_type')
+                 'maintenance_ids.maintenance_type', 'maintenance_ids.estimated_finish')
     def _compute_availability(self):
         for eq in self:
-            if eq.condition == 'tidak_aman':
-                eq.availability = 'tidak_dapat_digunakan'
-                continue
             in_repair = eq.sudo().maintenance_ids.filtered(
                 lambda r: r.maintenance_type == 'corrective'
                 and r.stage_id.maison_role in ('in_progress', 'overdue', 'verification'))
-            eq.availability = 'dalam_perbaikan' if in_repair else 'tersedia'
+            dates = [d for d in in_repair.mapped('estimated_finish') if d]
+            eq.estimated_ready_date = max(dates) if dates else False
+            if eq.condition == 'tidak_aman':
+                eq.availability = 'tidak_dapat_digunakan'
+            else:
+                eq.availability = 'dalam_perbaikan' if in_repair else 'tersedia'
 
     @api.depends('maintenance_ids.stage_id', 'maintenance_ids.stage_id.maison_role',
                  'maintenance_ids.maintenance_type', 'maintenance_ids.job_type',
