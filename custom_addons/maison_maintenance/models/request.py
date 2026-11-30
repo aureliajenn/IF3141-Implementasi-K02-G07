@@ -218,6 +218,10 @@ class MaintenanceRequest(models.Model):
         for rec in records:
             rec._maison_log_status()
         records._maison_sync_unsafe_condition()
+        # Pekerjaan yang sudah selesai dikerjakan, ditutup, atau dibatalkan tidak perlu aktivitas jadwal.
+        records.filtered(
+            lambda r: r.stage_id.maison_role in ('verification', 'done', 'cancelled')
+        ).activity_unlink(['maintenance.mail_act_maintenance_request'])
         return records
 
     def write(self, vals):
@@ -228,6 +232,7 @@ class MaintenanceRequest(models.Model):
             if 'archive' not in vals:
                 self._maison_validate_stage_change(vals)
             old_stages = {rec.id: rec.stage_id.id for rec in self}
+            old_role_map = {rec.id: rec.stage_id.maison_role for rec in self}
             new_stage = self.env['maintenance.stage'].browse(vals['stage_id'])
             if new_stage.maison_role == 'verification' and any(
                     rec.stage_id != new_stage for rec in self):
@@ -256,6 +261,11 @@ class MaintenanceRequest(models.Model):
                     rec._maison_log_status()
                     if rec.stage_id.maison_role == 'done':
                         rec._maison_finish()
+                    if rec.stage_id.maison_role in ('verification', 'done', 'cancelled'):
+                        # Pekerjaan teknisi selesai; tidak ada lagi tenggat jadwal yang perlu diingatkan.
+                        rec.activity_unlink(['maintenance.mail_act_maintenance_request'])
+                    elif old_role_map.get(rec.id) == 'verification':
+                        rec.activity_update()
         if vals.get('equipment_condition') == 'tidak_aman':
             self._maison_sync_unsafe_condition()
         return res
