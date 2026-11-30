@@ -2,12 +2,11 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+# Jenis biaya mengikuti IW-05 (Milestone 3) dan UC-07: jasa servis, suku cadang, penggantian.
 COST_TYPES = [
+    ('jasa_vendor', 'Jasa Servis'),
     ('suku_cadang', 'Suku Cadang'),
-    ('jasa_vendor', 'Jasa Vendor'),
-    ('jasa_internal', 'Jasa Internal'),
-    ('transportasi', 'Transportasi'),
-    ('lainnya', 'Lainnya'),
+    ('penggantian', 'Penggantian Komponen'),
 ]
 
 CHECK_STATUS = [
