@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'maison De La Sol - Maintenance Peralatan',
-    'version': '17.0.1.2.0',
+    'version': '17.0.1.3.0',
     'category': 'Manufacturing/Maintenance',
     'summary': 'Perluasan modul Maintenance: hasil inspeksi, verifikasi dan konfirmasi penutupan, '
                'biaya terperiksa, koreksi, kandidat penggantian, dan pengingat otomatis.',
