@@ -88,7 +88,7 @@ class MaisonMaintenanceCost(models.Model):
         if self.env.context.get('import_file'):
             return
         for rec in self:
-            if not (rec.receipt or rec.receipt_filename):
+            if not rec.receipt:
                 raise ValidationError(_(
                     'Bukti pengeluaran (nota atau invoice) wajib dilampirkan sebelum biaya disimpan.'))
 
