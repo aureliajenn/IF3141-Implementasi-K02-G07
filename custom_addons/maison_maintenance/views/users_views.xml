@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- UC-09: jabatan pengguna, alasan perubahan hak akses, dan riwayat akses -->
+    <record id="maison_users_view_form" model="ir.ui.view">
+        <field name="name">maison.res.users.form</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='login']/ancestor::h2" position="after">
+                <group name="maison_identity">
+                    <field name="function" string="Jabatan" placeholder="mis. Head Bar (JB-15)"/>
+                    <field name="access_change_reason"
+                           placeholder="Wajib diisi saat mengubah hak akses atau menonaktifkan akun"/>
+                </group>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Riwayat Akses" name="maison_access_log" groups="base.group_erp_manager">
+                    <field name="maison_access_log_ids" readonly="1">
+                        <tree>
+                            <field name="action_time"/>
+                            <field name="action"/>
+                            <field name="group_id"/>
+                            <field name="reason"/>
+                            <field name="actor_id"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="maison_users_view_tree" model="ir.ui.view">
+        <field name="name">maison.res.users.tree</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='login']" position="after">
+                <field name="function" string="Jabatan"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -6,3 +6,4 @@ access_status_log_user,maison.maintenance.status.log user,model_maison_maintenan
 access_correction_recorder,maison.maintenance.correction recorder,model_maison_maintenance_correction,group_cost_recorder,1,0,1,0
 access_correction_manager,maison.maintenance.correction manager,model_maison_maintenance_correction,maintenance.group_equipment_manager,1,0,1,0
 access_correction_viewer,maison.maintenance.correction viewer,model_maison_maintenance_correction,group_viewer,1,0,0,0
+access_access_log_admin,maison.access.log admin,model_maison_access_log,base.group_erp_manager,1,0,0,0

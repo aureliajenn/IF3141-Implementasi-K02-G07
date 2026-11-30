@@ -23,6 +23,7 @@ Tidak mengubah kode inti Odoo (DR-01); seluruh perubahan berupa pewarisan model 
         'views/request_views.xml',
         'views/equipment_views.xml',
         'views/cost_views.xml',
+        'views/users_views.xml',
         'views/menus.xml',
     ],
     'post_init_hook': 'post_init_hook',
