@@ -2,6 +2,8 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from odoo.tools.misc import formatLang
+
 from .cost import COST_TYPES
 
 
@@ -44,12 +46,15 @@ class MaisonMaintenanceCorrection(models.Model):
                 if vals.get('new_amount') and vals['new_amount'] <= 0:
                     raise ValidationError(_('Nominal baru harus lebih besar dari nol.'))
                 type_labels = dict(COST_TYPES)
+                def money(value, cost=cost):
+                    return formatLang(self.env, value, currency_obj=cost.currency_id)
+
                 vals['old_value'] = _('Nominal: %(amount)s; Jenis: %(type)s',
-                                      amount=cost.effective_amount,
+                                      amount=money(cost.effective_amount),
                                       type=type_labels.get(cost.effective_cost_type, ''))
                 new_parts = []
                 if vals.get('new_amount'):
-                    new_parts.append(_('Nominal: %s', vals['new_amount']))
+                    new_parts.append(_('Nominal: %s', money(vals['new_amount'])))
                 if vals.get('new_cost_type'):
                     new_parts.append(_('Jenis: %s', type_labels.get(vals['new_cost_type'], '')))
                 vals['new_value'] = '; '.join(new_parts)
