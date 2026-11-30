@@ -25,6 +25,9 @@
                         groups="maison_maintenance.group_ready_confirmer,base.group_system"/>
             </xpath>
 
+            <xpath expr="//field[@name='equipment_id']" position="attributes">
+                <attribute name="required">1</attribute>
+            </xpath>
             <xpath expr="//field[@name='priority']" position="after">
                 <field name="job_type"/>
                 <field name="verification_marker" invisible="not verification_marker"/>

@@ -150,6 +150,17 @@ class MaintenanceRequest(models.Model):
                     marker = 'wait_confirm'
             rec.verification_marker = marker
 
+    @api.constrains('equipment_id', 'name')
+    def _check_equipment_registered(self):
+        # Laporan dan pekerjaan harus terhubung dengan peralatan terdaftar (QR-07, UC-06).
+        if self.env.context.get('import_file'):
+            return
+        for rec in self:
+            if not rec.equipment_id:
+                raise ValidationError(_(
+                    'Pilih peralatan terdaftar untuk pekerjaan "%s". Laporan kerusakan dan '
+                    'pekerjaan pemeliharaan tidak boleh tanpa peralatan.', rec.name))
+
     @api.onchange('equipment_id')
     def _onchange_equipment_id_maison(self):
         if self.equipment_id:
