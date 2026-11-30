@@ -8,56 +8,72 @@
             <field name="login">koordinator.mt@maisondelasol.test</field>
             <field name="email">koordinator.mt@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
-            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maintenance.group_equipment_manager')])]"/>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_maintenance_manager')])]"/>
+            <field name="function">Engineering &amp; Maintenance Coordinator (JB-13)</field>
+            <field name="tz">Asia/Jakarta</field>
         </record>
         <record id="user_manajer_mt" model="res.users">
             <field name="name">Manajer Maintenance</field>
             <field name="login">manajer.mt@maisondelasol.test</field>
             <field name="email">manajer.mt@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
-            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maintenance.group_equipment_manager')])]"/>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_maintenance_manager')])]"/>
+            <field name="function">Engineering &amp; Maintenance Manager (JB-06)</field>
+            <field name="tz">Asia/Jakarta</field>
         </record>
         <record id="user_teknisi1" model="res.users">
             <field name="name">Teknisi Gedung 1</field>
             <field name="login">teknisi1@maisondelasol.test</field>
             <field name="email">teknisi1@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
-            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_cost_recorder')])]"/>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_executor')])]"/>
+            <field name="function">Engineering &amp; Building Maintenance (JB-21)</field>
+            <field name="tz">Asia/Jakarta</field>
         </record>
         <record id="user_teknisi2" model="res.users">
             <field name="name">Teknisi Gedung 2</field>
             <field name="login">teknisi2@maisondelasol.test</field>
             <field name="email">teknisi2@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
-            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_cost_recorder')])]"/>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_executor')])]"/>
+            <field name="function">Engineering &amp; Building Maintenance (JB-21)</field>
+            <field name="tz">Asia/Jakarta</field>
         </record>
         <record id="user_headbar" model="res.users">
             <field name="name">Head Bar</field>
             <field name="login">headbar@maisondelasol.test</field>
             <field name="email">headbar@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
-            <field name="groups_id" eval="[(6, 0, [ref('base.group_user')])]"/>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_reporter'), ref('maison_maintenance.group_ready_confirmer')])]"/>
+            <field name="function">Head Bar (JB-15)</field>
+            <field name="tz">Asia/Jakarta</field>
         </record>
         <record id="user_headchef" model="res.users">
             <field name="name">Head Chef</field>
             <field name="login">headchef@maisondelasol.test</field>
             <field name="email">headchef@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
-            <field name="groups_id" eval="[(6, 0, [ref('base.group_user')])]"/>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_reporter'), ref('maison_maintenance.group_ready_confirmer')])]"/>
+            <field name="function">Head Chef (JB-16)</field>
+            <field name="tz">Asia/Jakarta</field>
         </record>
         <record id="user_restoran" model="res.users">
             <field name="name">Manajer Restoran</field>
             <field name="login">restoran@maisondelasol.test</field>
             <field name="email">restoran@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
-            <field name="groups_id" eval="[(6, 0, [ref('base.group_user')])]"/>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_reporter')])]"/>
+            <field name="function">Restaurant Manager (JB-07)</field>
+            <field name="tz">Asia/Jakarta</field>
         </record>
         <record id="user_operasional" model="res.users">
             <field name="name">Manajer Operasional</field>
             <field name="login">operasional@maisondelasol.test</field>
             <field name="email">operasional@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
-            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_viewer')])]"/>
+            <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_ops_approver')])]"/>
+            <field name="function">Operational Manager (JB-03)</field>
+            <field name="tz">Asia/Jakarta</field>
         </record>
         <record id="user_purchasing" model="res.users">
             <field name="name">Purchasing</field>
@@ -65,6 +81,8 @@
             <field name="email">purchasing@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
             <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_cost_recorder'), ref('maison_maintenance.group_viewer')])]"/>
+            <field name="function">Purchasing Officer (JB-19)</field>
+            <field name="tz">Asia/Jakarta</field>
         </record>
         <record id="user_gm" model="res.users">
             <field name="name">General Manager</field>
@@ -72,6 +90,8 @@
             <field name="email">gm@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
             <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('maison_maintenance.group_viewer')])]"/>
+            <field name="function">General Manager (JB-02)</field>
+            <field name="tz">Asia/Jakarta</field>
         </record>
         <record id="user_admin_sistem" model="res.users">
             <field name="name">Admin Sistem</field>
@@ -79,6 +99,16 @@
             <field name="email">admin.sistem@maisondelasol.test</field>
             <field name="password">Maison2026!</field>
             <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('base.group_erp_manager'), ref('base.group_system')])]"/>
+            <field name="function">Administrator Sistem (JB-38)</field>
+            <field name="tz">Asia/Jakarta</field>
+        </record>
+
+        <!-- Mata uang perusahaan: Rupiah -->
+        <record id="base.IDR" model="res.currency">
+            <field name="active" eval="True"/>
+        </record>
+        <record id="base.main_company" model="res.company">
+            <field name="currency_id" ref="base.IDR"/>
         </record>
 
         <!-- Vendor servis -->
@@ -101,21 +131,22 @@
             <field name="category_id" ref="cat_mesin_kopi_espresso"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi1"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_cv_servis_kopi_nusantara"/>
             <field name="location">Bar</field>
             <field name="model">Espresso 2 Group</field>
             <field name="serial_no">BAR-ESP-001</field>
-            <field name="condition">baik</field>
+            <field name="condition">rusak</field>
             <field name="effective_date">2026-11-10</field>
             <field name="note"><![CDATA[<p>Peralatan bertekanan. Periksa katup dan tekanan boiler setiap bulan.</p>]]></field>
+            <field name="safety_critical" eval="True"/>
         </record>
         <record id="equip_grinder_bar_1" model="maintenance.equipment">
             <field name="name">Grinder Bar 1</field>
             <field name="category_id" ref="cat_grinder_peralatan_bar"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi1"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_cv_servis_kopi_nusantara"/>
             <field name="location">Bar</field>
             <field name="model">Grinder On-Demand 64mm</field>
@@ -129,7 +160,7 @@
             <field name="category_id" ref="cat_kompor_peralatan_gas"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi1"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_ud_gas_dan_dapur_sejahtera"/>
             <field name="location">Dapur</field>
             <field name="model">Kompor Gas 4 Burner</field>
@@ -137,13 +168,14 @@
             <field name="condition">baik</field>
             <field name="effective_date">2026-11-10</field>
             <field name="note"><![CDATA[<p>Peralatan berbahan gas. Periksa selang dan regulator setiap bulan.</p>]]></field>
+            <field name="safety_critical" eval="True"/>
         </record>
         <record id="equip_oven_konveksi" model="maintenance.equipment">
             <field name="name">Oven Konveksi</field>
             <field name="category_id" ref="cat_oven_peralatan_panggang"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi1"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_ud_gas_dan_dapur_sejahtera"/>
             <field name="location">Dapur</field>
             <field name="model">Oven Konveksi 5 Rak</field>
@@ -151,13 +183,14 @@
             <field name="condition">baik</field>
             <field name="effective_date">2026-11-10</field>
             <field name="note"><![CDATA[<p>Daya listrik besar. Periksa elemen pemanas dan kipas setiap 3 bulan.</p>]]></field>
+            <field name="safety_critical" eval="True"/>
         </record>
         <record id="equip_chiller_display" model="maintenance.equipment">
             <field name="name">Chiller Display</field>
             <field name="category_id" ref="cat_lemari_pendingin_freezer"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi1"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
             <field name="location">Bar</field>
             <field name="model">Chiller Display Kaca 2 Pintu</field>
@@ -171,7 +204,7 @@
             <field name="category_id" ref="cat_lemari_pendingin_freezer"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi1"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
             <field name="location">Dapur</field>
             <field name="model">Freezer Chest 500L</field>
@@ -185,7 +218,7 @@
             <field name="category_id" ref="cat_mesin_es"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi1"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
             <field name="location">Bar</field>
             <field name="model">Ice Maker Under Counter</field>
@@ -199,7 +232,7 @@
             <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi2"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
             <field name="location">Area Indoor</field>
             <field name="model">AC Split 2 PK</field>
@@ -213,7 +246,7 @@
             <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi2"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="location">Dapur</field>
             <field name="model">Exhaust Hood Stainless</field>
             <field name="serial_no">DPR-HOD-001</field>
@@ -226,7 +259,7 @@
             <field name="category_id" ref="cat_listrik_penerangan"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi2"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_cv_mitra_listrik_andalan"/>
             <field name="location">Ruang Panel</field>
             <field name="model">Panel Distribusi 3 Phase</field>
@@ -234,13 +267,14 @@
             <field name="condition">baik</field>
             <field name="effective_date">2026-11-10</field>
             <field name="note"><![CDATA[<p>Periksa kekencangan terminal dan suhu MCB setiap 6 bulan.</p>]]></field>
+            <field name="safety_critical" eval="True"/>
         </record>
         <record id="equip_ac_split_ruang_vip" model="maintenance.equipment">
             <field name="name">AC Split Ruang VIP</field>
             <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi2"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
             <field name="location">Ruang VIP</field>
             <field name="model">AC Split 1.5 PK</field>
@@ -254,7 +288,7 @@
             <field name="category_id" ref="cat_listrik_penerangan"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi2"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_cv_mitra_listrik_andalan"/>
             <field name="location">Outdoor - Area Merokok</field>
             <field name="model">Lampu Taman LED</field>
@@ -268,7 +302,7 @@
             <field name="category_id" ref="cat_listrik_penerangan"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi2"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_cv_mitra_listrik_andalan"/>
             <field name="location">Photobox</field>
             <field name="model">Lampu Studio LED</field>
@@ -282,7 +316,7 @@
             <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="technician_user_id" ref="user_teknisi2"/>
-            <field name="owner_user_id" eval="True"/>
+            <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="partner_id" ref="vendor_pt_teknik_dingin_prima"/>
             <field name="location">Cloud Room</field>
             <field name="model">AC Split 1 PK</field>
@@ -308,7 +342,7 @@
             <field name="maintenance_type">corrective</field>
             <field name="priority">3</field>
             <field name="request_date">2026-08-12</field>
-            <field name="close_date">2026-11-10</field>
+            <field name="close_date">2026-08-14</field>
             <field name="equipment_condition">baik</field>
             <field name="executor_type">vendor</field>
             <field name="inspection_date">2026-08-13</field>
@@ -319,10 +353,12 @@
             <field name="verify_result">accepted</field>
             <field name="job_type">corrective</field>
             <field name="schedule_date">2026-08-13 02:00:00</field>
-            <field name="ready_confirm_time">2026-11-11 07:07:54</field>
-            <field name="verify_time">2026-11-12 03:35:48</field>
+            <field name="ready_confirm_time">2026-08-14 09:10:00</field>
+            <field name="verify_time">2026-08-14 07:30:00</field>
             <field name="description"><![CDATA[<p>Tekanan boiler turun saat jam ramai. Dilakukan penggantian seal dan kalibrasi tekanan. Mesin kembali normal.</p>]]></field>
             <field name="equipment_ready" eval="True"/>
+            <field name="condition_evidence" type="base64" file="maison_maintenance/data/files/bukti_kondisi_contoh.png"/>
+            <field name="condition_evidence_filename">bukti_kondisi_req_01.png</field>
         </record>
         <!-- Tekanan boiler turun kembali setelah perbaikan -->
         <record id="req_02" model="maintenance.request">
@@ -339,7 +375,7 @@
             <field name="maintenance_type">corrective</field>
             <field name="priority">3</field>
             <field name="request_date">2026-10-05</field>
-            <field name="close_date">2026-11-10</field>
+            <field name="close_date">2026-10-07</field>
             <field name="equipment_condition">baik</field>
             <field name="executor_type">vendor</field>
             <field name="inspection_date">2026-10-06</field>
@@ -350,16 +386,18 @@
             <field name="verify_result">accepted</field>
             <field name="job_type">corrective</field>
             <field name="schedule_date">2026-10-06 02:00:00</field>
-            <field name="ready_confirm_time">2026-11-11 07:07:54</field>
-            <field name="verify_time">2026-11-12 03:35:48</field>
+            <field name="ready_confirm_time">2026-10-07 09:30:00</field>
+            <field name="verify_time">2026-10-07 07:45:00</field>
             <field name="description"><![CDATA[<p>Gejala yang sama muncul lagi. Dilakukan penggantian katup tekanan. Mesin kembali normal.</p>]]></field>
             <field name="equipment_ready" eval="True"/>
+            <field name="condition_evidence" type="base64" file="maison_maintenance/data/files/bukti_kondisi_contoh.png"/>
+            <field name="condition_evidence_filename">bukti_kondisi_req_02.png</field>
         </record>
         <!-- Tekanan boiler kembali tidak stabil (ketiga kali) -->
         <record id="req_03" model="maintenance.request">
             <field name="name">Tekanan boiler kembali tidak stabil (ketiga kali)</field>
             <field name="equipment_id" ref="equip_mesin_espresso_bar_1"/>
-            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="stage_id" ref="maintenance.stage_3"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="category_id" ref="cat_mesin_kopi_espresso"/>
             <field name="owner_user_id" ref="user_headbar"/>
@@ -372,6 +410,10 @@
             <field name="job_type">corrective</field>
             <field name="schedule_date">2026-11-12 02:00:00</field>
             <field name="description"><![CDATA[<p>Kerusakan berulang setelah dua kali perbaikan. Sedang diperiksa vendor. Perlu dipertimbangkan sebagai kandidat penggantian.</p>]]></field>
+            <field name="estimated_finish">2026-12-05</field>
+            <field name="incident_time">2026-11-07 01:30:00</field>
+            <field name="incident_location">Bar</field>
+            <field name="impact">Menu espresso dibatasi pada jam ramai</field>
         </record>
         <!-- Hasil gilingan tidak konsisten -->
         <record id="req_04" model="maintenance.request">
@@ -406,6 +448,8 @@
             <field name="job_type">corrective</field>
             <field name="schedule_date">2026-11-11 01:00:00</field>
             <field name="description"><![CDATA[<p>Api pada tungku 2 mengecil sendiri. Peralatan gas, perlu pemeriksaan selang dan regulator sebelum dipakai lagi.</p>]]></field>
+            <field name="estimated_finish">2026-12-02</field>
+            <field name="impact">Tungku 2 tidak dapat dipakai, kapasitas masak berkurang</field>
         </record>
         <!-- Suhu chiller display tidak dingin -->
         <record id="req_06" model="maintenance.request">
@@ -423,6 +467,12 @@
             <field name="job_type">corrective</field>
             <field name="schedule_date">2026-11-04 03:00:00</field>
             <field name="description"><![CDATA[<p>Suhu naik di atas batas. Kompresor dibersihkan dan gas refrigeran diperiksa. Menunggu konfirmasi kesiapan dari Head Bar.</p>]]></field>
+            <field name="inspection_date">2026-11-04</field>
+            <field name="equipment_condition">baik</field>
+            <field name="inspection_result">Suhu kabinet 9 derajat C, di atas batas 5 derajat C. Kondensor kotor dan kapasitor kipas lemah.</field>
+            <field name="damage_findings">Kapasitor kipas kondensor lemah.</field>
+            <field name="repair_action">Pembersihan kompresor dan kondensor, penggantian kapasitor, pengecekan gas refrigeran.</field>
+            <field name="finish_date">2026-11-04</field>
         </record>
         <!-- Kipas oven berisik -->
         <record id="req_07" model="maintenance.request">
@@ -441,6 +491,9 @@
             <field name="job_type">corrective</field>
             <field name="schedule_date">2026-11-11 06:00:00</field>
             <field name="description"><![CDATA[<p>Kipas konveksi mengeluarkan bunyi saat dipakai. Sedang diperiksa bearing kipas.</p>]]></field>
+            <field name="estimated_finish">2026-12-03</field>
+            <field name="delay_reason">Menunggu suku cadang bearing kipas dari vendor.</field>
+            <field name="impact">Oven hanya dipakai untuk menu prioritas</field>
         </record>
         <!-- Lampu photobox berkedip -->
         <record id="req_08" model="maintenance.request">
@@ -472,7 +525,7 @@
             <field name="maintenance_type">corrective</field>
             <field name="priority">2</field>
             <field name="request_date">2026-09-20</field>
-            <field name="close_date">2026-11-10</field>
+            <field name="close_date">2026-09-21</field>
             <field name="equipment_condition">baik</field>
             <field name="executor_type">internal</field>
             <field name="inspection_date">2026-09-21</field>
@@ -483,10 +536,12 @@
             <field name="verify_result">accepted</field>
             <field name="job_type">corrective</field>
             <field name="schedule_date">2026-09-21 03:00:00</field>
-            <field name="ready_confirm_time">2026-11-11 07:07:54</field>
-            <field name="verify_time">2026-11-12 03:35:48</field>
+            <field name="ready_confirm_time">2026-09-21 09:15:00</field>
+            <field name="verify_time">2026-09-21 08:00:00</field>
             <field name="description"><![CDATA[<p>Suhu freezer naik. Kondensor dibersihkan dan suhu kembali sesuai standar.</p>]]></field>
             <field name="equipment_ready" eval="True"/>
+            <field name="condition_evidence" type="base64" file="maison_maintenance/data/files/bukti_kondisi_contoh.png"/>
+            <field name="condition_evidence_filename">bukti_kondisi_req_09.png</field>
         </record>
         <!-- Lampu outdoor mati sebagian -->
         <record id="req_10" model="maintenance.request">
@@ -519,15 +574,26 @@
             <field name="request_date">2026-11-01</field>
             <field name="executor_type">internal</field>
             <field name="last_reminder_date">2026-11-21</field>
-            <field name="job_type">preventive</field>
+            <field name="job_type">inspection</field>
             <field name="schedule_date">2026-11-05 02:00:00</field>
             <field name="description"><![CDATA[<p>Pemeriksaan selang, regulator, dan sambungan gas. Terlambat karena menunggu jadwal teknisi.</p>]]></field>
+            <field name="instruction_type">text</field>
+            <field name="repeat_interval">1</field>
+            <field name="repeat_unit">month</field>
+            <field name="repeat_type">forever</field>
+            <field name="recurring_maintenance" eval="True"/>
+            <field name="instruction_text">Daftar periksa keselamatan gas: 1) selang tidak retak; 2) regulator tidak bocor (uji air sabun); 3) sambungan klem kencang; 4) api biru dan stabil di keempat tungku; 5) katup pengaman berfungsi.</field>
+            <field name="ops_impact" eval="True"/>
+            <field name="ops_approval_state">approved</field>
+            <field name="ops_approver_id" ref="user_operasional"/>
+            <field name="ops_approval_time">2026-11-02 03:00:00</field>
+            <field name="delay_reason">Teknisi Gedung 2 menangani perbaikan darurat tungku 2 pada tanggal jadwal.</field>
         </record>
         <!-- Pembersihan descaling ice maker -->
         <record id="req_12" model="maintenance.request">
             <field name="name">Pembersihan descaling ice maker</field>
             <field name="equipment_id" ref="equip_ice_maker"/>
-            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="stage_id" ref="maintenance.stage_1"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="category_id" ref="cat_mesin_es"/>
             <field name="owner_user_id" ref="user_koordinator_mt"/>
@@ -536,16 +602,15 @@
             <field name="priority">1</field>
             <field name="request_date">2026-11-01</field>
             <field name="executor_type">internal</field>
-            <field name="last_reminder_date">2026-11-21</field>
             <field name="job_type">preventive</field>
-            <field name="schedule_date">2026-11-12 02:00:00</field>
+            <field name="schedule_date">2026-12-03 02:00:00</field>
             <field name="description"><![CDATA[<p>Descaling dan penggantian filter air.</p>]]></field>
         </record>
         <!-- Pemeriksaan panel listrik utama -->
         <record id="req_13" model="maintenance.request">
             <field name="name">Pemeriksaan panel listrik utama</field>
             <field name="equipment_id" ref="equip_panel_listrik_utama"/>
-            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="stage_id" ref="maintenance.stage_1"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="category_id" ref="cat_listrik_penerangan"/>
             <field name="owner_user_id" ref="user_koordinator_mt"/>
@@ -554,10 +619,13 @@
             <field name="priority">2</field>
             <field name="request_date">2026-11-01</field>
             <field name="executor_type">internal</field>
-            <field name="last_reminder_date">2026-11-21</field>
             <field name="job_type">preventive</field>
-            <field name="schedule_date">2026-11-20 02:00:00</field>
+            <field name="schedule_date">2026-12-07 02:00:00</field>
             <field name="description"><![CDATA[<p>Periksa kekencangan terminal dan suhu MCB. Wajib mengikuti daftar periksa keselamatan.</p>]]></field>
+            <field name="ops_impact" eval="True"/>
+            <field name="ops_approval_state">pending</field>
+            <field name="instruction_type">text</field>
+            <field name="instruction_text">Daftar periksa keselamatan listrik: 1) matikan beban non-kritis; 2) cek kekencangan terminal; 3) ukur suhu MCB dengan termometer inframerah; 4) cek grounding.</field>
         </record>
         <!-- Servis besar AC Ruang VIP -->
         <record id="req_14" model="maintenance.request">
@@ -569,12 +637,12 @@
             <field name="vendor_id" ref="vendor_pt_teknik_dingin_prima"/>
             <field name="owner_user_id" ref="user_koordinator_mt"/>
             <field name="user_id" ref="user_teknisi2"/>
-            <field name="ready_confirmer_id" ref="user_koordinator_mt"/>
+            <field name="ready_confirmer_id" ref="user_headbar"/>
             <field name="verifier_id" ref="user_koordinator_mt"/>
             <field name="maintenance_type">preventive</field>
             <field name="priority">1</field>
             <field name="request_date">2026-10-01</field>
-            <field name="close_date">2026-11-10</field>
+            <field name="close_date">2026-10-15</field>
             <field name="equipment_condition">baik</field>
             <field name="executor_type">vendor</field>
             <field name="inspection_date">2026-10-15</field>
@@ -584,16 +652,18 @@
             <field name="verify_result">accepted</field>
             <field name="job_type">preventive</field>
             <field name="schedule_date">2026-10-15 02:00:00</field>
-            <field name="ready_confirm_time">2026-11-11 07:07:54</field>
-            <field name="verify_time">2026-11-12 03:35:48</field>
+            <field name="ready_confirm_time">2026-10-15 09:00:00</field>
+            <field name="verify_time">2026-10-15 08:20:00</field>
             <field name="description"><![CDATA[<p>Servis 6 bulanan selesai. Freon dan filter dalam kondisi baik.</p>]]></field>
             <field name="equipment_ready" eval="True"/>
+            <field name="condition_evidence" type="base64" file="maison_maintenance/data/files/bukti_kondisi_contoh.png"/>
+            <field name="condition_evidence_filename">bukti_kondisi_req_14.png</field>
         </record>
         <!-- Cuci filter AC Working Space -->
         <record id="req_15" model="maintenance.request">
             <field name="name">Cuci filter AC Working Space</field>
             <field name="equipment_id" ref="equip_ac_split_indoor_1"/>
-            <field name="stage_id" ref="maintenance.stage_4"/>
+            <field name="stage_id" ref="maintenance.stage_1"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="category_id" ref="cat_pendingin_ruangan_ac"/>
             <field name="owner_user_id" ref="user_koordinator_mt"/>
@@ -602,14 +672,19 @@
             <field name="priority">1</field>
             <field name="request_date">2026-11-01</field>
             <field name="executor_type">internal</field>
-            <field name="last_reminder_date">2026-11-21</field>
             <field name="job_type">preventive</field>
-            <field name="schedule_date">2026-11-14 02:00:00</field>
+            <field name="schedule_date">2026-12-04 02:00:00</field>
             <field name="description"><![CDATA[<p>Cuci filter dan periksa drainase.</p>]]></field>
+            <field name="instruction_type">text</field>
+            <field name="repeat_interval">1</field>
+            <field name="repeat_unit">month</field>
+            <field name="repeat_type">forever</field>
+            <field name="recurring_maintenance" eval="True"/>
+            <field name="instruction_text">Daftar periksa: 1) lepas dan cuci filter; 2) bersihkan evaporator; 3) cek saluran drainase; 4) ukur suhu udara keluar (16-18 derajat C).</field>
         </record>
         <!-- Mesin kopi tidak menyala -->
         <record id="req_16" model="maintenance.request">
-            <field name="name">Mesin kopi tidak menyala</field>
+            <field name="name">Ice maker tidak mengeluarkan es</field>
             <field name="stage_id" ref="maintenance.stage_0"/>
             <field name="maintenance_team_id" ref="maintenance.equipment_team_maintenance"/>
             <field name="owner_user_id" ref="user_headbar"/>
@@ -617,10 +692,13 @@
             <field name="priority">2</field>
             <field name="request_date">2026-11-12</field>
             <field name="incident_location">Bar</field>
-            <field name="impact">Beberapa menu kopi tidak bisa dijual</field>
+            <field name="impact">Minuman dingin tidak bisa disajikan</field>
             <field name="executor_type">internal</field>
             <field name="job_type">corrective</field>
             <field name="incident_time">2026-11-12 04:00:00</field>
+            <field name="equipment_id" ref="equip_ice_maker"/>
+            <field name="category_id" ref="cat_mesin_es"/>
+            <field name="description"><![CDATA[<p>Ice maker menyala tetapi tidak menghasilkan es sejak pagi.</p>]]></field>
         </record>
 
         <!-- Biaya pemeliharaan -->
@@ -631,11 +709,12 @@
             <field name="amount">450000.0</field>
             <field name="note">Seal boiler</field>
             <field name="receipt_filename">nota_01.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_teknisi1"/>
             <field name="check_status">checked</field>
             <field name="checker_id" ref="user_koordinator_mt"/>
-            <field name="check_time">2026-11-12 03:35:48</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="check_time">2026-08-14 08:00:00</field>
+            <field name="record_time">2026-08-14 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
         <record id="cost_02" model="maison.maintenance.cost">
             <field name="request_id" ref="req_01"/>
@@ -644,24 +723,26 @@
             <field name="amount">750000.0</field>
             <field name="note">Jasa teknisi vendor</field>
             <field name="receipt_filename">nota_02.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_purchasing"/>
             <field name="check_status">checked</field>
             <field name="checker_id" ref="user_koordinator_mt"/>
-            <field name="check_time">2026-11-12 03:35:48</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="check_time">2026-08-14 08:00:00</field>
+            <field name="record_time">2026-08-14 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
         <record id="cost_03" model="maison.maintenance.cost">
             <field name="request_id" ref="req_02"/>
             <field name="date">2026-10-07</field>
-            <field name="cost_type">suku_cadang</field>
+            <field name="cost_type">penggantian</field>
             <field name="amount">1250000.0</field>
-            <field name="note">Katup tekanan</field>
+            <field name="note">Penggantian katup tekanan</field>
             <field name="receipt_filename">nota_03.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_purchasing"/>
             <field name="check_status">checked</field>
             <field name="checker_id" ref="user_koordinator_mt"/>
-            <field name="check_time">2026-11-12 03:35:48</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="check_time">2026-10-07 08:00:00</field>
+            <field name="record_time">2026-10-07 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
         <record id="cost_04" model="maison.maintenance.cost">
             <field name="request_id" ref="req_02"/>
@@ -670,24 +751,26 @@
             <field name="amount">750000.0</field>
             <field name="note">Jasa teknisi vendor</field>
             <field name="receipt_filename">nota_04.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_purchasing"/>
             <field name="check_status">checked</field>
             <field name="checker_id" ref="user_koordinator_mt"/>
-            <field name="check_time">2026-11-12 03:35:48</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="check_time">2026-10-07 08:00:00</field>
+            <field name="record_time">2026-10-07 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
         <record id="cost_05" model="maison.maintenance.cost">
             <field name="request_id" ref="req_02"/>
             <field name="date">2026-10-07</field>
-            <field name="cost_type">transportasi</field>
+            <field name="cost_type">jasa_vendor</field>
             <field name="amount">150000.0</field>
-            <field name="note">Transport teknisi vendor</field>
+            <field name="note">Biaya kunjungan teknisi vendor</field>
             <field name="receipt_filename">nota_05.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_teknisi1"/>
             <field name="check_status">checked</field>
             <field name="checker_id" ref="user_koordinator_mt"/>
-            <field name="check_time">2026-11-12 03:35:48</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="check_time">2026-10-07 08:00:00</field>
+            <field name="record_time">2026-10-07 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
         <record id="cost_06" model="maison.maintenance.cost">
             <field name="request_id" ref="req_03"/>
@@ -696,9 +779,10 @@
             <field name="amount">500000.0</field>
             <field name="note">Biaya pemeriksaan awal vendor</field>
             <field name="receipt_filename">nota_06.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_teknisi1"/>
             <field name="check_status">pending</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="record_time">2026-11-09 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
         <record id="cost_07" model="maison.maintenance.cost">
             <field name="request_id" ref="req_09"/>
@@ -707,11 +791,12 @@
             <field name="amount">85000.0</field>
             <field name="note">Cairan pembersih kondensor</field>
             <field name="receipt_filename">nota_07.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_teknisi2"/>
             <field name="check_status">checked</field>
             <field name="checker_id" ref="user_koordinator_mt"/>
-            <field name="check_time">2026-11-12 03:35:48</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="check_time">2026-09-21 08:30:00</field>
+            <field name="record_time">2026-09-21 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
         <record id="cost_08" model="maison.maintenance.cost">
             <field name="request_id" ref="req_14"/>
@@ -720,11 +805,12 @@
             <field name="amount">350000.0</field>
             <field name="note">Jasa servis 6 bulanan</field>
             <field name="receipt_filename">nota_08.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_purchasing"/>
             <field name="check_status">checked</field>
             <field name="checker_id" ref="user_koordinator_mt"/>
-            <field name="check_time">2026-11-12 03:35:48</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="check_time">2026-10-15 08:30:00</field>
+            <field name="record_time">2026-10-15 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
         <record id="cost_09" model="maison.maintenance.cost">
             <field name="request_id" ref="req_14"/>
@@ -733,11 +819,12 @@
             <field name="amount">275000.0</field>
             <field name="note">Isi ulang freon</field>
             <field name="receipt_filename">nota_09.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_teknisi2"/>
             <field name="check_status">checked</field>
             <field name="checker_id" ref="user_koordinator_mt"/>
-            <field name="check_time">2026-11-12 03:35:48</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="check_time">2026-10-15 08:30:00</field>
+            <field name="record_time">2026-10-15 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
         <record id="cost_10" model="maison.maintenance.cost">
             <field name="request_id" ref="req_06"/>
@@ -746,9 +833,10 @@
             <field name="amount">400000.0</field>
             <field name="note">Jasa pembersihan kompresor</field>
             <field name="receipt_filename">nota_10.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_teknisi1"/>
             <field name="check_status">pending</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="record_time">2026-11-04 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
         <record id="cost_11" model="maison.maintenance.cost">
             <field name="request_id" ref="req_06"/>
@@ -757,9 +845,10 @@
             <field name="amount">180000.0</field>
             <field name="note">Kapasitor</field>
             <field name="receipt_filename">nota_11.pdf</field>
-            <field name="user_id" ref="base.user_admin"/>
+            <field name="user_id" ref="user_purchasing"/>
             <field name="check_status">pending</field>
-            <field name="record_time">2026-11-12 03:35:56</field>
+            <field name="record_time">2026-11-04 06:00:00</field>
+            <field name="receipt" type="base64" file="maison_maintenance/data/files/nota_contoh.pdf"/>
         </record>
     </data>
 </odoo>
