@@ -51,6 +51,8 @@
                 <field name="ops_approval_time" invisible="not ops_approval_time"/>
                 <field name="ops_approval_note" invisible="ops_approval_state != 'pending'"
                        placeholder="Catatan bila waktu pelaksanaan ditolak"/>
+                <field name="delay_reason" invisible="stage_role != 'overdue' and not delay_reason"
+                       placeholder="Wajib diisi sebelum pekerjaan Terlambat dilanjutkan"/>
                 <field name="verification_marker" invisible="not verification_marker"/>
                 <field name="cancel_reason" invisible="stage_role in ('done',)"
                        placeholder="Wajib diisi sebelum status dipindah ke Dibatalkan"/>
@@ -148,6 +150,7 @@
                             <field name="change_time"/>
                             <field name="stage_id"/>
                             <field name="user_id"/>
+                            <field name="delay_reason"/>
                             <field name="cancel_reason"/>
                         </tree>
                     </field>

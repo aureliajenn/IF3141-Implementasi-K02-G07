@@ -64,6 +64,7 @@ class MaisonMaintenanceStatusLog(models.Model):
     stage_id = fields.Many2one('maintenance.stage', string='Status', required=True,
                                ondelete='restrict')
     cancel_reason = fields.Text('Alasan Pembatalan')
+    delay_reason = fields.Text('Alasan Keterlambatan')
     user_id = fields.Many2one('res.users', string='Diubah Oleh')
 
 
@@ -109,6 +110,11 @@ class MaintenanceRequest(models.Model):
     correction_ids = fields.One2many('maison.maintenance.correction', 'request_id',
                                      string='Koreksi')
     cancel_reason = fields.Text('Alasan Pembatalan', copy=False)
+    # Alasan keterlambatan (UC-05 langkah 5b, CR-02)
+    delay_reason = fields.Text(
+        'Alasan Keterlambatan', copy=False, tracking=True,
+        help='Wajib diisi sebelum pekerjaan berstatus Terlambat dilanjutkan, misalnya menunggu '
+             'vendor servis atau suku cadang. Dibahas bersama petugas sebelum evaluasi (CR-02).')
     # Persetujuan waktu pelaksanaan oleh Operational Manager (UC-02, OW-04)
     ops_impact = fields.Boolean(
         'Berdampak pada Operasional', copy=False, tracking=True,
@@ -279,6 +285,12 @@ class MaintenanceRequest(models.Model):
                     'Perpindahan status dari "%(old)s" ke "%(new)s" tidak diperbolehkan '
                     'untuk pekerjaan "%(name)s".',
                     old=labels[old_role], new=labels[new_role], name=rec.name))
+
+            if old_role == 'overdue' and new_role in ('in_progress', 'verification') \
+                    and not (val('delay_reason') or '').strip():
+                raise ValidationError(_(
+                    'Isi "Alasan Keterlambatan" sebelum melanjutkan pekerjaan "%s" yang '
+                    'berstatus Terlambat (misalnya menunggu vendor atau suku cadang).', rec.name))
 
             if new_role == 'in_progress' and val('ops_impact') \
                     and val('ops_approval_state') != 'approved':
@@ -469,10 +481,13 @@ class MaintenanceRequest(models.Model):
         if not self.stage_id:
             return
         reason = self.cancel_reason if self.stage_id.maison_role == 'cancelled' else False
+        logs = self.status_log_ids.sorted(lambda l: (l.change_time, l.id))
+        left_overdue = bool(logs) and logs[-1].stage_id.maison_role == 'overdue'
         self.env['maison.maintenance.status.log'].sudo().create({
             'request_id': self.id,
             'stage_id': self.stage_id.id,
             'cancel_reason': reason,
+            'delay_reason': self.delay_reason if left_overdue else False,
             'user_id': self.env.uid,
         })
 
