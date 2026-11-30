@@ -44,7 +44,7 @@ OPS_APPROVAL_STATES = [
 TRANSITIONS = {
     'new': {'scheduled', 'in_progress', 'cancelled'},
     'scheduled': {'in_progress', 'overdue', 'cancelled'},
-    'in_progress': {'verification', 'overdue'},
+    'in_progress': {'verification'},
     'overdue': {'in_progress', 'verification'},
     'verification': {'done', 'in_progress'},
     'done': set(),
@@ -548,7 +548,8 @@ class MaintenanceRequest(models.Model):
             late = self.search([
                 ('archive', '=', False),
                 ('schedule_date', '<', now),
-                ('stage_id.maison_role', 'in', ('scheduled', 'in_progress')),
+                # STD: hanya pekerjaan Dijadwalkan yang tanggalnya terlewati menjadi Terlambat.
+                ('stage_id.maison_role', '=', 'scheduled'),
             ])
             if late:
                 late.write({'stage_id': overdue_stage.id})
