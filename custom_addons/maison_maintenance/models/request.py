@@ -33,6 +33,13 @@ VERIFICATION_MARKERS = [
     ('wait_confirm', 'Menunggu konfirmasi pengguna peralatan'),
 ]
 
+OPS_APPROVAL_STATES = [
+    ('none', 'Tidak Perlu Persetujuan'),
+    ('pending', 'Menunggu Persetujuan Operational Manager'),
+    ('approved', 'Disetujui'),
+    ('rejected', 'Ditolak'),
+]
+
 # Perpindahan status yang sah, mengikuti State Transition Diagram (QR-01).
 TRANSITIONS = {
     'new': {'scheduled', 'in_progress', 'cancelled'},
@@ -102,6 +109,19 @@ class MaintenanceRequest(models.Model):
     correction_ids = fields.One2many('maison.maintenance.correction', 'request_id',
                                      string='Koreksi')
     cancel_reason = fields.Text('Alasan Pembatalan', copy=False)
+    # Persetujuan waktu pelaksanaan oleh Operational Manager (UC-02, OW-04)
+    ops_impact = fields.Boolean(
+        'Berdampak pada Operasional', copy=False, tracking=True,
+        help='Centang bila pekerjaan mengharuskan peralatan dihentikan sehingga mengganggu '
+             'produksi atau pelayanan. Waktu pelaksanaan harus disetujui Operational Manager '
+             'sebelum pekerjaan dimulai.')
+    ops_approval_state = fields.Selection(
+        OPS_APPROVAL_STATES, string='Persetujuan Waktu Pelaksanaan', default='none',
+        readonly=True, copy=False, tracking=True)
+    ops_approver_id = fields.Many2one('res.users', string='Disetujui Oleh', readonly=True,
+                                      copy=False)
+    ops_approval_time = fields.Datetime('Waktu Persetujuan', readonly=True, copy=False)
+    ops_approval_note = fields.Char('Catatan Persetujuan', copy=False)
     last_reminder_date = fields.Date('Pengingat Terakhir', copy=False, readonly=True)
 
     # Biaya (D-06) dan log status (D-08)
@@ -161,6 +181,11 @@ class MaintenanceRequest(models.Model):
                     'Pilih peralatan terdaftar untuk pekerjaan "%s". Laporan kerusakan dan '
                     'pekerjaan pemeliharaan tidak boleh tanpa peralatan.', rec.name))
 
+    @api.onchange('ops_impact')
+    def _onchange_ops_impact(self):
+        if not self.ops_impact and self.ops_approval_state == 'pending':
+            self.ops_approval_state = 'none'
+
     @api.onchange('equipment_id')
     def _onchange_equipment_id_maison(self):
         if self.equipment_id:
@@ -200,6 +225,13 @@ class MaintenanceRequest(models.Model):
                 for key in ('verify_result', 'verifier_id', 'verify_time',
                             'ready_confirmer_id', 'ready_confirm_time', 'equipment_ready'):
                     vals.setdefault(key, False)
+        if 'schedule_date' in vals and any(
+                rec.ops_approval_state == 'approved' and rec.schedule_date
+                and fields.Datetime.to_datetime(vals['schedule_date']) != rec.schedule_date
+                for rec in self):
+            # Waktu pelaksanaan berubah: persetujuan Operational Manager harus diulang.
+            vals = dict(vals, ops_approval_state='pending', ops_approver_id=False,
+                        ops_approval_time=False)
         if vals.get('equipment_ready'):
             vals = dict(vals)
             vals.setdefault('ready_confirm_time', fields.Datetime.now())
@@ -247,6 +279,12 @@ class MaintenanceRequest(models.Model):
                     'Perpindahan status dari "%(old)s" ke "%(new)s" tidak diperbolehkan '
                     'untuk pekerjaan "%(name)s".',
                     old=labels[old_role], new=labels[new_role], name=rec.name))
+
+            if new_role == 'in_progress' and val('ops_impact') \
+                    and val('ops_approval_state') != 'approved':
+                raise ValidationError(_(
+                    'Pekerjaan "%s" berdampak pada operasional. Waktu pelaksanaan harus '
+                    'disetujui Operational Manager sebelum pekerjaan dimulai.', rec.name))
 
             if new_role == 'cancelled' and not (val('cancel_reason') or '').strip():
                 raise ValidationError(_(
@@ -354,6 +392,65 @@ class MaintenanceRequest(models.Model):
                 'ready_confirm_time': fields.Datetime.now(),
             })
             rec._maison_try_close()
+        return True
+
+    # ------------------------------------------------------------------
+    # Persetujuan waktu pelaksanaan oleh Operational Manager (UC-02, OW-04)
+    # ------------------------------------------------------------------
+    def _maison_partners_of(self, group_xmlid):
+        group = self.env.ref(group_xmlid, raise_if_not_found=False)
+        if not group:
+            return self.env['res.partner']
+        return group.sudo().users.filtered('active').mapped('partner_id')
+
+    def action_maison_request_ops_approval(self):
+        if not self.env.user.has_group('maintenance.group_equipment_manager'):
+            raise UserError(_('Hanya Engineering & Maintenance Coordinator yang dapat mengajukan '
+                              'persetujuan waktu pelaksanaan.'))
+        partners = self._maison_partners_of('maison_maintenance.group_ops_approver')
+        for rec in self:
+            if not rec.schedule_date:
+                raise UserError(_('Isi "Tanggal Terjadwal" pekerjaan "%s" sebelum mengajukan '
+                                  'persetujuan.', rec.name))
+            rec.write({'ops_impact': True, 'ops_approval_state': 'pending',
+                       'ops_approver_id': False, 'ops_approval_time': False})
+            when = fields.Datetime.context_timestamp(rec, rec.schedule_date).strftime('%d/%m/%Y %H:%M')
+            rec.message_post(
+                body=Markup('<p>Mohon persetujuan waktu pelaksanaan <b>%s</b> untuk peralatan '
+                            '<b>%s</b> pada <b>%s</b>. Peralatan akan dihentikan sementara.</p>')
+                % (rec.name, rec.equipment_id.name or '-', when),
+                subject=_('Persetujuan waktu pelaksanaan: %s', rec.name),
+                partner_ids=partners.ids, message_type='comment',
+                subtype_xmlid='mail.mt_comment')
+        return True
+
+    def _maison_check_ops_approver(self):
+        if not (self.env.user.has_group('maison_maintenance.group_ops_approver')
+                or self.env.user.has_group('base.group_system')):
+            raise UserError(_('Hanya Operational Manager yang dapat menyetujui waktu pelaksanaan.'))
+
+    def action_maison_ops_approve(self):
+        self._maison_check_ops_approver()
+        for rec in self:
+            if rec.ops_approval_state != 'pending':
+                raise UserError(_('Pekerjaan "%s" tidak sedang menunggu persetujuan.', rec.name))
+            rec.sudo().write({'ops_approval_state': 'approved', 'ops_approver_id': self.env.uid,
+                              'ops_approval_time': fields.Datetime.now()})
+            rec.sudo().message_post(body=_('Waktu pelaksanaan disetujui oleh %s.', self.env.user.name),
+                                    message_type='comment', subtype_xmlid='mail.mt_note')
+        return True
+
+    def action_maison_ops_reject(self):
+        self._maison_check_ops_approver()
+        for rec in self:
+            if rec.ops_approval_state != 'pending':
+                raise UserError(_('Pekerjaan "%s" tidak sedang menunggu persetujuan.', rec.name))
+            rec.sudo().write({'ops_approval_state': 'rejected', 'ops_approver_id': self.env.uid,
+                              'ops_approval_time': fields.Datetime.now()})
+            rec.sudo().message_post(
+                body=_('Waktu pelaksanaan ditolak oleh %(user)s. %(note)s',
+                       user=self.env.user.name, note=rec.ops_approval_note or ''),
+                message_type='comment', subtype_xmlid='mail.mt_note')
         return True
 
     def action_open_correction(self):

@@ -18,6 +18,18 @@
                 <button name="action_maison_reject" type="object" string="Tolak Verifikasi"
                         invisible="stage_role != 'verification' or verify_result == 'accepted'"
                         groups="maintenance.group_equipment_manager"/>
+                <button name="action_maison_request_ops_approval" type="object"
+                        string="Ajukan Persetujuan Waktu"
+                        invisible="not ops_impact or ops_approval_state in ('pending', 'approved') or stage_role not in ('new', 'scheduled', 'overdue')"
+                        groups="maintenance.group_equipment_manager"/>
+                <button name="action_maison_ops_approve" type="object"
+                        string="Setujui Waktu Pelaksanaan" class="btn-primary"
+                        invisible="ops_approval_state != 'pending'"
+                        groups="maison_maintenance.group_ops_approver"/>
+                <button name="action_maison_ops_reject" type="object"
+                        string="Tolak Waktu Pelaksanaan"
+                        invisible="ops_approval_state != 'pending'"
+                        groups="maison_maintenance.group_ops_approver"/>
                 <button name="action_maison_confirm_ready" type="object"
                         string="Konfirmasi Peralatan Siap"
                         class="btn-primary"
@@ -30,6 +42,15 @@
             </xpath>
             <xpath expr="//field[@name='priority']" position="after">
                 <field name="job_type"/>
+                <field name="ops_impact"/>
+                <field name="ops_approval_state" invisible="not ops_impact"
+                       decoration-success="ops_approval_state == 'approved'"
+                       decoration-warning="ops_approval_state == 'pending'"
+                       decoration-danger="ops_approval_state == 'rejected'" widget="badge"/>
+                <field name="ops_approver_id" invisible="not ops_approver_id"/>
+                <field name="ops_approval_time" invisible="not ops_approval_time"/>
+                <field name="ops_approval_note" invisible="ops_approval_state != 'pending'"
+                       placeholder="Catatan bila waktu pelaksanaan ditolak"/>
                 <field name="verification_marker" invisible="not verification_marker"/>
                 <field name="cancel_reason" invisible="stage_role in ('done',)"
                        placeholder="Wajib diisi sebelum status dipindah ke Dibatalkan"/>
