@@ -512,6 +512,25 @@ class MaintenanceRequest(models.Model):
     # ------------------------------------------------------------------
     # Penjadwal harian: status Terlambat otomatis + pengingat
     # ------------------------------------------------------------------
+    def _maison_escalate_overdue(self):
+        """OW-07: pekerjaan terlambat diteruskan kepada Engineering & Maintenance Manager;
+        bila berdampak pada produksi/pelayanan, Operational Manager turut diinformasikan."""
+        managers = self._maison_partners_of('maison_maintenance.group_maintenance_manager')
+        ops = self._maison_partners_of('maison_maintenance.group_ops_approver')
+        for rec in self:
+            partners = managers
+            if (rec.impact or '').strip() or rec.ops_impact:
+                partners |= ops
+            if not partners:
+                continue
+            rec.with_context(mail_notrack=True).message_post(
+                body=Markup('<p>Eskalasi: pekerjaan <b>%s</b> untuk peralatan <b>%s</b> melewati '
+                            'jadwal dan berstatus Terlambat. Mohon tentukan tindak lanjut.</p>')
+                % (rec.name, rec.equipment_id.name or '-'),
+                subject=_('Eskalasi pekerjaan terlambat: %s', rec.name),
+                partner_ids=partners.ids, message_type='comment',
+                subtype_xmlid='mail.mt_comment')
+
     @api.model
     def _cron_update_overdue_and_remind(self):
         now = fields.Datetime.now()
@@ -533,6 +552,7 @@ class MaintenanceRequest(models.Model):
             ])
             if late:
                 late.write({'stage_id': overdue_stage.id})
+                late._maison_escalate_overdue()
 
         # 2) Pengingat ke teknisi (FR-03, DF-04), maksimal sekali per hari per pekerjaan
         to_remind = self.search([
