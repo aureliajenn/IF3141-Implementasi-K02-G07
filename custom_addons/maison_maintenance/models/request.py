@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from datetime import timedelta
 
 from markupsafe import Markup
@@ -26,7 +25,6 @@ VERIFY_RESULTS = [
     ('rejected', 'Ditolak'),
 ]
 
-# Penanda pada status Menunggu Verifikasi (diturunkan dari data verifikasi dan konfirmasi).
 VERIFICATION_MARKERS = [
     ('wait_both', 'Menunggu verifikasi Coordinator dan konfirmasi pengguna peralatan'),
     ('wait_verify', 'Menunggu verifikasi Engineering & Maintenance Coordinator'),
@@ -40,7 +38,6 @@ OPS_APPROVAL_STATES = [
     ('rejected', 'Ditolak'),
 ]
 
-# Perpindahan status yang sah, mengikuti State Transition Diagram (QR-01).
 TRANSITIONS = {
     'new': {'scheduled', 'in_progress', 'cancelled'},
     'scheduled': {'in_progress', 'overdue', 'cancelled'},
@@ -72,15 +69,12 @@ class MaintenanceRequest(models.Model):
     _inherit = 'maintenance.request'
 
     stage_role = fields.Selection(related='stage_id.maison_role', string='Peran Status')
-    # Teks nama peralatan untuk kolom daftar (tanpa aturan domain yang bergantung company_id).
     equipment_name = fields.Char(related='equipment_id.name', string='Peralatan')
 
-    # Laporan kerusakan (D-04)
     incident_time = fields.Datetime('Waktu Kejadian')
     incident_location = fields.Char('Lokasi Kejadian')
     impact = fields.Char('Dampak Operasional')
 
-    # Hasil inspeksi dan perbaikan (D-05)
     inspection_date = fields.Date('Tanggal Pemeriksaan', copy=False)
     inspection_result = fields.Text('Hasil Inspeksi', copy=False)
     equipment_condition = fields.Selection(CONDITIONS, string='Kondisi Peralatan', copy=False)
@@ -94,12 +88,10 @@ class MaintenanceRequest(models.Model):
     ready_confirm_time = fields.Datetime('Waktu Konfirmasi Kesiapan', readonly=True, copy=False)
     ready_confirmer_id = fields.Many2one('res.users', string='Dikonfirmasi Oleh', readonly=True,
                                          copy=False)
-    # Jenis pekerjaan dan bukti kondisi (FR-06)
     job_type = fields.Selection(JOB_TYPES, string='Jenis Pekerjaan', compute='_compute_job_type',
                                 store=True, readonly=False, copy=False)
     condition_evidence = fields.Binary('Bukti Kondisi Peralatan', attachment=True, copy=False)
     condition_evidence_filename = fields.Char('Nama Berkas Bukti Kondisi', copy=False)
-    # Verifikasi oleh Engineering & Maintenance Coordinator (FR-05)
     verify_result = fields.Selection(VERIFY_RESULTS, string='Hasil Verifikasi', readonly=True,
                                      copy=False)
     verifier_id = fields.Many2one('res.users', string='Diverifikasi Oleh', readonly=True,
@@ -110,17 +102,14 @@ class MaintenanceRequest(models.Model):
     correction_ids = fields.One2many('maison.maintenance.correction', 'request_id',
                                      string='Koreksi')
     cancel_reason = fields.Text('Alasan Pembatalan', copy=False)
-    # Alasan keterlambatan (UC-05 langkah 5b, CR-02)
     delay_reason = fields.Text(
         'Alasan Keterlambatan', copy=False, tracking=True,
         help='Wajib diisi sebelum pekerjaan berstatus Terlambat dilanjutkan, misalnya menunggu '
              'vendor servis atau suku cadang. Dibahas bersama petugas sebelum evaluasi (CR-02).')
-    # Perkiraan selesai untuk area operasional (IW-07, DF-14)
     estimated_finish = fields.Date(
         'Perkiraan Selesai', copy=False, tracking=True,
         help='Perkiraan tanggal peralatan dapat dipakai kembali. Ditampilkan kepada pelapor '
              'area operasional sebagai status ketersediaan peralatan.')
-    # Persetujuan waktu pelaksanaan oleh Operational Manager (UC-02, OW-04)
     ops_impact = fields.Boolean(
         'Berdampak pada Operasional', copy=False, tracking=True,
         help='Centang bila pekerjaan mengharuskan peralatan dihentikan sehingga mengganggu '
@@ -135,7 +124,6 @@ class MaintenanceRequest(models.Model):
     ops_approval_note = fields.Char('Catatan Persetujuan', copy=False)
     last_reminder_date = fields.Date('Pengingat Terakhir', copy=False, readonly=True)
 
-    # Biaya (D-06) dan log status (D-08)
     cost_ids = fields.One2many('maison.maintenance.cost', 'request_id', string='Biaya')
     maison_currency_id = fields.Many2one('res.currency', related='company_id.currency_id')
     total_cost = fields.Monetary('Total Biaya (Sudah Diperiksa)', compute='_compute_total_cost',
@@ -145,12 +133,8 @@ class MaintenanceRequest(models.Model):
     status_log_ids = fields.One2many('maison.maintenance.status.log', 'request_id',
                                      string='Riwayat Status', copy=False)
 
-    # ------------------------------------------------------------------
-    # Compute / onchange
-    # ------------------------------------------------------------------
     @api.depends('cost_ids.effective_amount', 'cost_ids.check_status')
     def _compute_total_cost(self):
-        # Rekap hanya memuat biaya yang sudah diperiksa; sisanya dipisah (FR-07, FR-08).
         for rec in self:
             costs = rec.sudo().cost_ids
             rec.total_cost = sum(
@@ -183,7 +167,6 @@ class MaintenanceRequest(models.Model):
 
     @api.constrains('equipment_id', 'name')
     def _check_equipment_registered(self):
-        # Laporan dan pekerjaan harus terhubung dengan peralatan terdaftar (QR-07, UC-06).
         if self.env.context.get('import_file'):
             return
         for rec in self:
@@ -203,9 +186,6 @@ class MaintenanceRequest(models.Model):
             self.vendor_id = self.equipment_id.partner_id
             self.incident_location = self.equipment_id.location
 
-    # ------------------------------------------------------------------
-    # Create / write / unlink
-    # ------------------------------------------------------------------
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
@@ -218,7 +198,6 @@ class MaintenanceRequest(models.Model):
         for rec in records:
             rec._maison_log_status()
         records._maison_sync_unsafe_condition()
-        # Pekerjaan yang sudah selesai dikerjakan, ditutup, atau dibatalkan tidak perlu aktivitas jadwal.
         records.filtered(
             lambda r: r.stage_id.maison_role in ('verification', 'done', 'cancelled')
         ).activity_unlink(['maintenance.mail_act_maintenance_request'])
@@ -228,7 +207,6 @@ class MaintenanceRequest(models.Model):
         stage_changed = 'stage_id' in vals
         old_stages = {}
         if stage_changed:
-            # 'archive' ditulis oleh tombol Batalkan / Buka Kembali bawaan Odoo.
             if 'archive' not in vals:
                 self._maison_validate_stage_change(vals)
             old_stages = {rec.id: rec.stage_id.id for rec in self}
@@ -236,7 +214,6 @@ class MaintenanceRequest(models.Model):
             new_stage = self.env['maintenance.stage'].browse(vals['stage_id'])
             if new_stage.maison_role == 'verification' and any(
                     rec.stage_id != new_stage for rec in self):
-                # Setiap pengajuan ke Menunggu Verifikasi memulai verifikasi dan konfirmasi baru.
                 vals = dict(vals)
                 for key in ('verify_result', 'verifier_id', 'verify_time',
                             'ready_confirmer_id', 'ready_confirm_time', 'equipment_ready'):
@@ -245,7 +222,6 @@ class MaintenanceRequest(models.Model):
                 rec.ops_approval_state == 'approved' and rec.schedule_date
                 and fields.Datetime.to_datetime(vals['schedule_date']) != rec.schedule_date
                 for rec in self):
-            # Waktu pelaksanaan berubah: persetujuan Operational Manager harus diulang.
             vals = dict(vals, ops_approval_state='pending', ops_approver_id=False,
                         ops_approval_time=False)
         if vals.get('equipment_ready'):
@@ -262,7 +238,6 @@ class MaintenanceRequest(models.Model):
                     if rec.stage_id.maison_role == 'done':
                         rec._maison_finish()
                     if rec.stage_id.maison_role in ('verification', 'done', 'cancelled'):
-                        # Pekerjaan teknisi selesai; tidak ada lagi tenggat jadwal yang perlu diingatkan.
                         rec.activity_unlink(['maintenance.mail_act_maintenance_request'])
                     elif old_role_map.get(rec.id) == 'verification':
                         rec.activity_update()
@@ -278,9 +253,6 @@ class MaintenanceRequest(models.Model):
                     'Pekerjaan "%s" dapat diarsipkan bila perlu.', rec.name))
         return super().unlink()
 
-    # ------------------------------------------------------------------
-    # Helpers
-    # ------------------------------------------------------------------
     def _maison_validate_stage_change(self, vals):
         new_stage = self.env['maintenance.stage'].browse(vals['stage_id'])
         new_role = new_stage.maison_role
@@ -340,9 +312,6 @@ class MaintenanceRequest(models.Model):
                         'Pekerjaan "%s" tidak dapat diselesaikan karena kondisi peralatan '
                         'masih Tidak Aman.', rec.name))
 
-    # ------------------------------------------------------------------
-    # Verifikasi, konfirmasi, dan penutupan pekerjaan (FR-05)
-    # ------------------------------------------------------------------
     def _maison_stage_by_role(self, role):
         return self.env['maintenance.stage'].search([('maison_role', '=', role)], limit=1)
 
@@ -421,9 +390,6 @@ class MaintenanceRequest(models.Model):
             rec._maison_try_close()
         return True
 
-    # ------------------------------------------------------------------
-    # Persetujuan waktu pelaksanaan oleh Operational Manager (UC-02, OW-04)
-    # ------------------------------------------------------------------
     def _maison_partners_of(self, group_xmlid):
         group = self.env.ref(group_xmlid, raise_if_not_found=False)
         if not group:
@@ -519,9 +485,6 @@ class MaintenanceRequest(models.Model):
             if rec.equipment_id and rec.equipment_condition == 'tidak_aman':
                 rec.equipment_id.sudo().write({'condition': 'tidak_aman'})
 
-    # ------------------------------------------------------------------
-    # Penjadwal harian: status Terlambat otomatis + pengingat
-    # ------------------------------------------------------------------
     def _maison_escalate_overdue(self):
         """OW-07: pekerjaan terlambat diteruskan kepada Engineering & Maintenance Manager;
         bila berdampak pada produksi/pelayanan, Operational Manager turut diinformasikan."""
@@ -551,21 +514,18 @@ class MaintenanceRequest(models.Model):
         except ValueError:
             days = 1
 
-        # 1) Jadwal yang lewat tenggat berpindah ke status Terlambat (DF-05)
         overdue_stage = self.env['maintenance.stage'].search(
             [('maison_role', '=', 'overdue')], limit=1)
         if overdue_stage:
             late = self.search([
                 ('archive', '=', False),
                 ('schedule_date', '<', now),
-                # STD: hanya pekerjaan Dijadwalkan yang tanggalnya terlewati menjadi Terlambat.
                 ('stage_id.maison_role', '=', 'scheduled'),
             ])
             if late:
                 late.write({'stage_id': overdue_stage.id})
                 late._maison_escalate_overdue()
 
-        # 2) Pengingat ke teknisi (FR-03, DF-04), maksimal sekali per hari per pekerjaan
         to_remind = self.search([
             ('archive', '=', False),
             ('user_id', '!=', False),

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
@@ -66,7 +65,6 @@ class MaisonMaintenanceCorrection(models.Model):
                 if not (vals.get('field_label') and vals.get('new_value')):
                     raise ValidationError(_('Isi data yang dikoreksi dan nilai sesudahnya.'))
         records = super().create(vals_list)
-        # Biaya yang dikoreksi kembali menunggu pemeriksaan Coordinator.
         costs_to_reset.sudo().write({
             'check_status': 'pending', 'checker_id': False, 'check_time': False})
         return records

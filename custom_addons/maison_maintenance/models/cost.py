@@ -1,8 +1,6 @@
-# -*- coding: utf-8 -*-
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
-# Jenis biaya mengikuti IW-05 (Milestone 3) dan UC-07: jasa servis, suku cadang, penggantian.
 COST_TYPES = [
     ('jasa_vendor', 'Jasa Servis'),
     ('suku_cadang', 'Suku Cadang'),
@@ -14,8 +12,6 @@ CHECK_STATUS = [
     ('checked', 'Sudah Diperiksa'),
 ]
 
-# Kolom nilai awal. Setelah biaya diperiksa (atau pernah dikoreksi) kolom ini terkunci;
-# perubahan hanya lewat Catatan Koreksi (CR-01).
 PROTECTED_FIELDS = {'request_id', 'date', 'cost_type', 'amount', 'receipt', 'receipt_filename'}
 
 
@@ -44,13 +40,11 @@ class MaisonMaintenanceCost(models.Model):
     record_time = fields.Datetime('Waktu Dicatat', default=fields.Datetime.now, readonly=True,
                                   copy=False)
 
-    # Pemeriksaan oleh Engineering & Maintenance Coordinator (FR-07)
     check_status = fields.Selection(CHECK_STATUS, string='Status Pemeriksaan', default='pending',
                                     required=True, readonly=True, copy=False, index=True)
     checker_id = fields.Many2one('res.users', string='Diperiksa Oleh', readonly=True, copy=False)
     check_time = fields.Datetime('Waktu Pemeriksaan', readonly=True, copy=False)
 
-    # Koreksi (CR-01): nilai awal tidak ditimpa; nilai berlaku dihitung dari koreksi terakhir.
     correction_ids = fields.One2many('maison.maintenance.correction', 'cost_id', string='Koreksi')
     effective_amount = fields.Monetary('Nominal Berlaku', compute='_compute_effective', store=True,
                                        currency_field='currency_id')
@@ -83,7 +77,6 @@ class MaisonMaintenanceCost(models.Model):
 
     @api.constrains('amount', 'receipt', 'receipt_filename')
     def _check_receipt(self):
-        # Impor data dummy (CSV) tidak membawa berkas; antarmuka tetap mewajibkan bukti.
         if self.env.context.get('import_file'):
             return
         for rec in self:

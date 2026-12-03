@@ -1,7 +1,5 @@
-# -*- coding: utf-8 -*-
 from odoo import api, fields, models
 
-# Kelompok hak akses yang perubahannya dicatat pada Riwayat Akses (UC-09, CR-07 kontrol 5.18).
 TRACKED_GROUP_PREFIXES = ('maison_maintenance.', 'maintenance.')
 TRACKED_GROUPS = ('base.group_system', 'base.group_erp_manager')
 
