@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Peningkatan ke 17.0.1.2.0: data awal dan data contoh kini dimuat dari XML.
 
 Database yang sudah terisi (dibuat lewat impor CSV atau restore) mengikat rekaman yang sama
@@ -11,7 +10,6 @@ import logging
 
 _logger = logging.getLogger(__name__)
 
-# (ID XML, model, SQL pencarian, parameter)
 ENTRIES = [
     ('stage_menunggu_verifikasi', 'maintenance.stage',
      'SELECT id FROM maintenance_stage WHERE maison_role = %s',

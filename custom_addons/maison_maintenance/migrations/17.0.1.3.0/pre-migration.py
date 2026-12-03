@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """17.0.1.3.0: jenis biaya disederhanakan sesuai IW-05 (jasa servis, suku cadang, penggantian).
 
 Nilai lama yang tidak lagi ada dipetakan ke 'jasa_vendor' (Jasa Servis) agar data lama tetap
