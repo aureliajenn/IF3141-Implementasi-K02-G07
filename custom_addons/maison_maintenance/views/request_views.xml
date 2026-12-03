@@ -9,7 +9,6 @@
                 <field name="stage_role" invisible="1"/>
             </xpath>
 
-            <!-- Verifikasi, penolakan, dan konfirmasi kesiapan (FR-05) -->
             <xpath expr="//header" position="inside">
                 <button name="action_maison_verify" type="object" string="Terima Verifikasi"
                         class="btn-primary"

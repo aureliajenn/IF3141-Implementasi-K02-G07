@@ -5,34 +5,281 @@
         <field name="model">maintenance.equipment</field>
         <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//widget[@name='web_ribbon']" position="after">
-                <widget name="web_ribbon" title="Kandidat Penggantian" bg_color="text-bg-warning"
-                        invisible="not replacement_candidate"/>
+            <xpath expr="/form" position="attributes">
+                <attribute name="class">o_maison_cmms</attribute>
             </xpath>
 
-            <xpath expr="//field[@name='location']" position="after">
-                <field name="condition"/>
-                <field name="availability"/>
-                <field name="estimated_ready_date" invisible="availability == 'tersedia'"/>
-                <field name="safety_critical"/>
-            </xpath>
+            <xpath expr="//sheet" position="replace">
+                <sheet>
+                    <field name="company_id" invisible="1"/>
+                    <field name="active" invisible="1"/>
+                    <field name="maison_currency_id" invisible="1"/>
+                    <field name="last_repair_id" invisible="1"/>
+                    <field name="next_preventive_date" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="%(maintenance.hr_equipment_request_action_from_equipment)d"
+                                type="action" class="oe_stat_button" icon="fa-wrench"
+                                context="{'search_default_active': True, 'default_company_id': company_id, 'default_maintenance_team_id': maintenance_team_id}">
+                            <field string="Pekerjaan" name="maintenance_open_count" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Diarsipkan" bg_color="text-bg-danger" invisible="active"/>
 
-            <xpath expr="//page[@name='maintenance']" position="after">
-                <page string="Ringkasan Pemeliharaan" name="maison_summary">
-                    <group>
-                        <group>
-                            <field name="repair_count"/>
-                            <field name="damage_count"/>
-                        </group>
-                        <group>
-                            <field name="total_cost"/>
-                            <field name="pending_cost"/>
-                            <field name="maison_currency_id" invisible="1"/>
-                            <field name="replacement_candidate"/>
-                            <field name="last_condition_evidence" invisible="not replacement_candidate"/>
-                        </group>
-                    </group>
-                </page>
+                    <div class="mc-grid">
+                        <div class="mc-card mc-hero mc-has-notch">
+                            <div class="mc-notch">
+                                <span class="mc-chip mc-text-green" invisible="availability != 'tersedia'">Beroperasi</span>
+                                <span class="mc-chip mc-text-orange" invisible="availability != 'dalam_perbaikan'">Diperbaiki</span>
+                                <span class="mc-chip mc-text-red" invisible="availability != 'tidak_dapat_digunakan'">Berhenti</span>
+                                <button name="%(maintenance.hr_equipment_request_action_from_equipment)d"
+                                        type="action" class="mc-chip mc-chip--icon" icon="fa-list-ul"
+                                        title="Daftar pekerjaan" invisible="not id"
+                                        context="{'search_default_active': True, 'default_company_id': company_id, 'default_maintenance_team_id': maintenance_team_id}"/>
+                            </div>
+                            <div class="mc-title">
+                                <h1>№ <field name="serial_no" placeholder="No. seri"/></h1>
+                            </div>
+                            <field name="image_1920" widget="image" class="mc-photo"
+                                   options="{'preview_image': 'image_512'}"/>
+                            <group class="mc-kv">
+                                <field name="name" string="Nama" placeholder="mis. Oven Konveksi"/>
+                                <field name="model"/>
+                                <field name="category_id" string="Kategori"
+                                       context="{'default_company_id': company_id}"/>
+                                <field name="technician_user_id" string="Teknisi" domain="[('share', '=', False)]"/>
+                                <field name="effective_date" string="Mulai Digunakan"/>
+                                <field name="age_label" string="Umur Pakai"/>
+                            </group>
+                            <button name="action_maison_report_damage" type="object" invisible="not id"
+                                    string="Laporkan Kerusakan" class="btn btn-dark mc-cta"/>
+                        </div>
+
+                        <div class="mc-kpis">
+                            <div class="mc-card mc-kpi">
+                                <span class="mc-kpi-label">Pekerjaan terbuka,<br/>saat ini</span>
+                                <field name="maison_kpi" widget="maison_sparkline" options="{'kpi': 'jobs'}"/>
+                            </div>
+                            <div class="mc-card mc-kpi">
+                                <span class="mc-kpi-label">Kerusakan dilaporkan,<br/>total</span>
+                                <field name="maison_kpi" widget="maison_sparkline" options="{'kpi': 'damage', 'color': 'red'}"/>
+                            </div>
+                            <div class="mc-card mc-kpi">
+                                <span class="mc-kpi-label">Biaya terperiksa,<br/>total, Rp</span>
+                                <field name="maison_kpi" widget="maison_sparkline" options="{'kpi': 'cost'}"/>
+                            </div>
+                            <div class="mc-card mc-kpi">
+                                <span class="mc-kpi-label">Ketersediaan,<br/>12 bulan</span>
+                                <field name="maison_kpi" widget="maison_sparkline" options="{'kpi': 'uptime'}"/>
+                            </div>
+                        </div>
+
+                        <div class="mc-panel">
+                            <notebook>
+                                <page string="Informasi Umum" name="maison_summary">
+                                    <div class="mc-cols">
+                                        <div class="mc-col">
+                                            <div class="mc-card mc-has-notch">
+                                                <div class="mc-notch"><span class="mc-chip">Saat ini</span></div>
+                                                <h2 class="mc-card-title">Data Terkini</h2>
+                                                <group class="mc-kv">
+                                                    <field name="condition"/>
+                                                    <field name="availability" widget="badge" class="mc-plain-badge"
+                                                           decoration-success="availability == 'tersedia'"
+                                                           decoration-danger="availability != 'tersedia'"/>
+                                                    <field name="estimated_ready_date" invisible="availability == 'tersedia'"/>
+                                                    <field name="maintenance_open_count" string="Pekerjaan Terbuka"/>
+                                                    <field name="latest_failure_date" string="Kerusakan Terakhir"/>
+                                                    <label for="mtbf" string="Rata-rata Antar Kerusakan" invisible="mtbf &lt;= 0"/>
+                                                    <div class="o_row" invisible="mtbf &lt;= 0"><field name="mtbf"/> hari</div>
+                                                    <field name="safety_critical"/>
+                                                </group>
+                                            </div>
+                                            <div class="mc-card">
+                                                <h2 class="mc-card-title">Paspor Peralatan</h2>
+                                                <group class="mc-kv">
+                                                    <field name="partner_id" string="Vendor"/>
+                                                    <field name="partner_ref" string="Ref. Vendor"/>
+                                                    <field name="cost" string="Harga Beli" groups="maintenance.group_equipment_manager"/>
+                                                    <field name="warranty_date" string="Garansi Sampai"/>
+                                                </group>
+                                                <field name="note" class="mc-note" placeholder="Catatan peralatan"/>
+                                            </div>
+                                        </div>
+                                        <div class="mc-col">
+                                            <div class="mc-card mc-has-notch">
+                                                <div class="mc-notch" invisible="not last_repair_id">
+                                                    <span class="mc-chip"><field name="last_repair_date"/></span>
+                                                </div>
+                                                <h2 class="mc-card-title">Perbaikan Terakhir</h2>
+                                                <p class="mc-empty" invisible="last_repair_id">Belum ada perbaikan yang ditutup.</p>
+                                                <group class="mc-kv" invisible="not last_repair_id">
+                                                    <field name="last_repair_job_type"/>
+                                                    <field name="last_repair_action"/>
+                                                    <field name="last_repair_condition"/>
+                                                    <field name="last_repair_cost"/>
+                                                </group>
+                                                <hr class="mc-sep"/>
+                                                <group class="mc-kv">
+                                                    <field name="next_preventive_date" string="Preventif Berikutnya"/>
+                                                </group>
+                                            </div>
+                                            <div class="mc-card mc-has-notch">
+                                                <div class="mc-notch" invisible="not assign_date">
+                                                    <span class="mc-chip"><field name="assign_date"/></span>
+                                                </div>
+                                                <h2 class="mc-card-title">Lokasi</h2>
+                                                <group class="mc-kv">
+                                                    <field name="company_id" string="Perusahaan" groups="base.group_multi_company"
+                                                           options="{'no_create': True}"/>
+                                                    <field name="location" string="Lokasi"/>
+                                                    <field name="maintenance_team_id" string="Tim"
+                                                           context="{'default_company_id': company_id}"/>
+                                                    <field name="owner_user_id" string="Pemilik"/>
+                                                    <field name="scrap_date" groups="base.group_no_one"/>
+                                                </group>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </page>
+
+                                <page string="Pemeliharaan" name="maintenance">
+                                    <div class="mc-cols">
+                                        <div class="mc-col">
+                                            <div class="mc-card">
+                                                <div class="mc-score">
+                                                    <div>
+                                                        <div class="mc-big"><field name="uptime_pct"/><span class="mc-big-muted">/100</span></div>
+                                                        <span class="mc-kpi-label">Skor ketersediaan 12 bulan</span>
+                                                    </div>
+                                                    <i class="fa fa-check mc-score-icon" title="Baik" invisible="uptime_pct &lt; 85"/>
+                                                    <i class="fa fa-exclamation mc-score-icon mc-score-icon--bad" title="Perlu perhatian"
+                                                       invisible="uptime_pct &gt;= 85"/>
+                                                </div>
+                                                <group name="statistics" class="mc-kv">
+                                                    <label for="expected_mtbf" string="MTBF Diharapkan"/>
+                                                    <div class="o_row"><field name="expected_mtbf"/> hari</div>
+                                                    <field name="estimated_next_failure" string="Prakiraan Kerusakan"/>
+                                                </group>
+                                            </div>
+                                            <div class="mc-card mc-has-notch">
+                                                <div class="mc-notch">
+                                                    <button name="action_maison_plan_preventive" type="object" icon="fa-plus"
+                                                            class="mc-chip mc-chip--icon" title="Jadwalkan preventif"
+                                                            invisible="not id"/>
+                                                </div>
+                                                <div class="mc-big" invisible="not next_preventive_date">
+                                                    <field name="days_to_preventive"/> hari
+                                                </div>
+                                                <div class="mc-big" invisible="next_preventive_date">–</div>
+                                                <span class="mc-kpi-label">menuju preventif berikutnya</span>
+                                                <hr class="mc-sep"/>
+                                                <group class="mc-kv">
+                                                    <field name="next_preventive_date" string="Jadwal Preventif"/>
+                                                    <label for="mttr" string="Rata-rata Waktu Perbaikan"/>
+                                                    <div class="o_row"><field name="mttr"/> hari</div>
+                                                    <field name="avg_repair_cost"/>
+                                                    <field name="repair_count" string="Jumlah Perbaikan"/>
+                                                </group>
+                                            </div>
+                                        </div>
+                                        <div class="mc-col">
+                                            <div class="mc-card mc-has-notch mc-fill">
+                                                <div class="mc-notch"><span class="mc-chip">Semua pekerjaan</span></div>
+                                                <h2 class="mc-card-title">Riwayat</h2>
+                                                <field name="maintenance_ids" mode="kanban" readonly="1" class="mc-history">
+                                                    <kanban default_order="request_date desc">
+                                                        <field name="name"/>
+                                                        <field name="request_date"/>
+                                                        <field name="job_type"/>
+                                                        <field name="stage_id"/>
+                                                        <templates>
+                                                            <t t-name="kanban-box">
+                                                                <div class="mc-hist-item">
+                                                                    <div class="mc-hist-row">
+                                                                        <span class="mc-hist-title"><field name="name"/></span>
+                                                                        <span class="mc-hist-date"><field name="request_date"/></span>
+                                                                    </div>
+                                                                    <div class="mc-hist-link">
+                                                                        <field name="job_type"/> · <field name="stage_id"/>
+                                                                    </div>
+                                                                </div>
+                                                            </t>
+                                                        </templates>
+                                                    </kanban>
+                                                </field>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </page>
+
+                                <page string="Biaya" name="maison_costs"
+                                      groups="maison_maintenance.group_cost_recorder,maison_maintenance.group_viewer,maintenance.group_equipment_manager">
+                                    <div class="mc-card mc-has-notch">
+                                        <div class="mc-notch"><span class="mc-chip"><field name="total_cost"/></span></div>
+                                        <h2 class="mc-card-title">Rincian Biaya</h2>
+                                        <field name="maison_cost_ids" readonly="1" class="mc-table">
+                                            <tree decoration-danger="check_status == 'pending'" create="0">
+                                                <field name="date"/>
+                                                <field name="request_id"/>
+                                                <field name="effective_cost_type"/>
+                                                <field name="effective_amount" sum="Total"/>
+                                                <field name="currency_id" column_invisible="1"/>
+                                                <field name="check_status"/>
+                                            </tree>
+                                        </field>
+                                    </div>
+                                </page>
+
+                                <page string="Ekonomi" name="maison_economy">
+                                    <div class="mc-cols">
+                                        <div class="mc-col">
+                                            <div class="mc-card">
+                                                <div class="mc-score">
+                                                    <div>
+                                                        <div class="mc-big"><field name="avg_repair_cost"/></div>
+                                                        <span class="mc-kpi-label">Biaya rata-rata per pekerjaan</span>
+                                                    </div>
+                                                    <span class="mc-score-icon mc-grade"><field name="uptime_grade"/></span>
+                                                </div>
+                                            </div>
+                                            <div class="mc-card mc-has-notch">
+                                                <div class="mc-notch"><span class="mc-chip">Tahun ini</span></div>
+                                                <h2 class="mc-card-title">Biaya Berjalan</h2>
+                                                <group class="mc-kv">
+                                                    <field name="year_cost"/>
+                                                    <field name="year_job_count"/>
+                                                    <field name="total_cost" string="Total Terperiksa"/>
+                                                    <field name="pending_cost" string="Menunggu Pemeriksaan"/>
+                                                </group>
+                                            </div>
+                                        </div>
+                                        <div class="mc-col">
+                                            <div class="mc-card">
+                                                <h2 class="mc-card-title">Nilai Aset</h2>
+                                                <group class="mc-kv">
+                                                    <field name="cost" string="Harga Beli" groups="maintenance.group_equipment_manager"/>
+                                                    <field name="age_label" string="Umur Pakai"/>
+                                                    <field name="warranty_date" string="Garansi Sampai"/>
+                                                    <field name="cost_ratio_label" groups="maintenance.group_equipment_manager"/>
+                                                </group>
+                                            </div>
+                                            <div class="mc-card">
+                                                <h2 class="mc-card-title">Penggantian</h2>
+                                                <group class="mc-kv">
+                                                    <field name="replacement_candidate"/>
+                                                    <field name="repair_count" string="Perbaikan Selesai"/>
+                                                    <field name="damage_count" string="Kerusakan Dilaporkan"/>
+                                                    <field name="last_condition_evidence"
+                                                           invisible="not replacement_candidate"/>
+                                                </group>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </page>
+                            </notebook>
+                        </div>
+                    </div>
+                </sheet>
             </xpath>
         </field>
     </record>
@@ -44,8 +291,14 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='category_id']" position="after">
                 <field name="location"/>
-                <field name="condition"/>
-                <field name="availability"/>
+                <field name="condition" widget="badge"
+                       decoration-success="condition == 'baik'"
+                       decoration-warning="condition == 'perlu_perhatian'"
+                       decoration-danger="condition in ('rusak', 'tidak_aman')"/>
+                <field name="availability" widget="badge"
+                       decoration-success="availability == 'tersedia'"
+                       decoration-warning="availability == 'dalam_perbaikan'"
+                       decoration-danger="availability == 'tidak_dapat_digunakan'"/>
                 <field name="estimated_ready_date" optional="show"/>
                 <field name="safety_critical" optional="show"/>
             </xpath>

@@ -125,7 +125,6 @@
         </field>
     </record>
 
-    <!-- Rekapitulasi: hanya biaya yang sudah diperiksa (FR-08) -->
     <record id="maison_action_cost" model="ir.actions.act_window">
         <field name="name">Biaya Pemeliharaan</field>
         <field name="res_model">maison.maintenance.cost</field>
@@ -138,7 +137,6 @@
         </field>
     </record>
 
-    <!-- Biaya yang menunggu pemeriksaan ditampilkan terpisah -->
     <record id="maison_action_cost_pending" model="ir.actions.act_window">
         <field name="name">Biaya Menunggu Pemeriksaan</field>
         <field name="res_model">maison.maintenance.cost</field>

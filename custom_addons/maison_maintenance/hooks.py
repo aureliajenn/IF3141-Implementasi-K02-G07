@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Mengisi 'Peran Status' pada tahapan yang sudah ada berdasarkan namanya."""
 
 ROLE_BY_NAME = {
@@ -8,7 +7,7 @@ ROLE_BY_NAME = {
     'terlambat': 'overdue',
     'menunggu verifikasi': 'verification',
     'ditutup': 'done',
-    'selesai': 'done',  # nama lama, tetap dikenali
+    'selesai': 'done',
     'dibatalkan': 'cancelled',
 }
 

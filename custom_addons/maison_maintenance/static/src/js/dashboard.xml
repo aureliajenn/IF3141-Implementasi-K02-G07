@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="maison_maintenance.Dashboard">
+        <div class="o_action o_maison_cmms mc-dash">
+            <t t-set="d" t-value="state.data"/>
+            <t t-if="d">
+                <div class="mc-dash-head">
+                    <div>
+                        <h1 class="mc-dash-title"><t t-esc="d.greeting"/>, <t t-esc="d.user"/></h1>
+                        <span class="mc-kpi-label" t-esc="d.today"/>
+                    </div>
+                    <div class="mc-dash-actions">
+                        <button t-if="d.overdue_count" type="button" class="mc-chip mc-chip--alert"
+                                t-on-click="() => this.openRequests('Pekerjaan Terlambat', [['stage_id.maison_role', '=', 'overdue']])">
+                            <i class="fa fa-exclamation-circle" aria-hidden="true"/>
+                            <t t-esc="d.overdue_count"/> pekerjaan terlambat
+                        </button>
+                        <button type="button" class="btn btn-primary mc-dash-cta" t-on-click="reportDamage">
+                            Laporkan Kerusakan
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mc-dash-kpis">
+                    <div class="mc-card mc-kpi">
+                        <span class="mc-kpi-label">Pekerjaan terbuka,<br/>semua peralatan</span>
+                        <MaisonSpark value="d.kpi.open.value" series="d.kpi.open.series" label="'Pekerjaan terbuka di akhir tiap bulan'"/>
+                    </div>
+                    <div class="mc-card mc-kpi">
+                        <span class="mc-kpi-label">Kerusakan baru,<br/>30 hari terakhir</span>
+                        <MaisonSpark value="d.kpi.damage.value" series="d.kpi.damage.series" color="'red'"
+                                     label="'Laporan kerusakan per 30 hari'"/>
+                    </div>
+                    <div class="mc-card mc-kpi">
+                        <span class="mc-kpi-label">Biaya terperiksa,<br/>12 bulan, Rp</span>
+                        <MaisonSpark value="d.kpi.cost.value" series="d.kpi.cost.series" label="'Biaya terperiksa kumulatif 12 bulan'"/>
+                    </div>
+                    <div class="mc-card mc-kpi">
+                        <span class="mc-kpi-label">Ketersediaan rata-rata,<br/>12 bulan</span>
+                        <MaisonSpark value="d.kpi.uptime.value" series="d.kpi.uptime.series"
+                                     label="'Ketersediaan per bulan dalam persen'"/>
+                    </div>
+                </div>
+
+                <div class="mc-dash-grid">
+                    <section class="mc-card mc-has-notch">
+                        <div class="mc-notch">
+                            <button type="button" class="mc-chip"
+                                    t-on-click="() => this.openRequests('Pekerjaan Terbuka', [['stage_id.maison_role', 'not in', ['done', 'cancelled']]])">
+                                Lihat semua
+                            </button>
+                        </div>
+                        <h2 class="mc-card-title">Perlu Perhatian</h2>
+                        <p t-if="!d.attention.length" class="mc-empty">Tidak ada pekerjaan yang perlu ditindaklanjuti.</p>
+                        <button t-foreach="d.attention" t-as="r" t-key="r.id" type="button" class="mc-row"
+                                t-on-click="() => this.openRecord('maintenance.request', r.id)">
+                            <span class="mc-row-main">
+                                <span class="mc-hist-title" t-esc="r.name"/>
+                                <span class="mc-row-sub">
+                                    <t t-esc="r.equipment"/>
+                                    <t t-if="r.equipment"> · </t>
+                                    <span t-attf-class="mc-role mc-role--{{ r.role }}" t-esc="r.stage"/>
+                                </span>
+                            </span>
+                            <span class="mc-hist-date" t-esc="r.date"/>
+                        </button>
+                    </section>
+
+                    <section class="mc-card mc-has-notch">
+                        <div class="mc-notch">
+                            <button type="button" class="mc-chip"
+                                    t-on-click="() => this.openEquipment('Peralatan', [])">Semua peralatan</button>
+                        </div>
+                        <h2 class="visually-hidden">Status Peralatan</h2>
+                        <div class="mc-big"><t t-esc="d.status.ok"/><span class="mc-big-muted">/<t t-esc="d.status.total"/></span></div>
+                        <span class="mc-kpi-label">peralatan siap dipakai</span>
+                        <div class="mc-bar" role="img"
+                             t-att-aria-label="d.status.ok + ' beroperasi, ' + d.status.repair + ' diperbaiki, ' + d.status.stopped + ' berhenti'">
+                            <span class="mc-bar-ok" t-att-style="'width:' + pct(d.status.ok)"/>
+                            <span class="mc-bar-repair" t-att-style="'width:' + pct(d.status.repair)"/>
+                            <span class="mc-bar-stop" t-att-style="'width:' + pct(d.status.stopped)"/>
+                        </div>
+                        <div class="mc-legend" aria-hidden="true">
+                            <span><i class="mc-dot mc-bar-ok"/>Beroperasi <b t-esc="d.status.ok"/></span>
+                            <span><i class="mc-dot mc-bar-repair"/>Diperbaiki <b t-esc="d.status.repair"/></span>
+                            <span><i class="mc-dot mc-bar-stop"/>Berhenti <b t-esc="d.status.stopped"/></span>
+                        </div>
+                        <hr class="mc-sep"/>
+                        <p t-if="!d.down.length" class="mc-empty">Semua peralatan beroperasi.</p>
+                        <button t-foreach="d.down" t-as="e" t-key="e.id" type="button" class="mc-row"
+                                t-on-click="() => this.openRecord('maintenance.equipment', e.id)">
+                            <span class="mc-row-main">
+                                <span class="mc-hist-title" t-esc="e.name"/>
+                                <span class="mc-row-sub" t-if="e.ready">Perkiraan siap <t t-esc="e.ready"/></span>
+                            </span>
+                            <span t-attf-class="mc-pill {{ e.stopped ? 'mc-pill--red' : 'mc-pill--sun' }}" t-esc="e.state"/>
+                        </button>
+                    </section>
+
+                    <div class="mc-col">
+                        <section class="mc-card">
+                            <h2 class="mc-card-title">Preventif Terdekat</h2>
+                            <p t-if="!d.planned.length" class="mc-empty">Belum ada jadwal preventif.</p>
+                            <button t-foreach="d.planned" t-as="r" t-key="r.id" type="button" class="mc-row"
+                                    t-on-click="() => this.openRecord('maintenance.request', r.id)">
+                                <span class="mc-row-main">
+                                    <span class="mc-hist-title" t-esc="r.name"/>
+                                    <span class="mc-row-sub" t-esc="r.equipment"/>
+                                </span>
+                                <span class="mc-row-end">
+                                    <span class="mc-hist-date" t-esc="r.date"/>
+                                    <span class="mc-row-sub">
+                                        <t t-if="r.days > 0">dalam <t t-esc="r.days"/> hari</t>
+                                        <t t-elif="r.days === 0">hari ini</t>
+                                        <t t-else="">lewat <t t-esc="-r.days"/> hari</t>
+                                    </span>
+                                </span>
+                            </button>
+                        </section>
+                        <section class="mc-card">
+                            <h2 class="mc-card-title">Kandidat Penggantian</h2>
+                            <p t-if="!d.candidates.length" class="mc-empty">Belum ada peralatan yang perlu diganti.</p>
+                            <button t-foreach="d.candidates" t-as="e" t-key="e.id" type="button" class="mc-row"
+                                    t-on-click="() => this.openRecord('maintenance.equipment', e.id)">
+                                <span class="mc-hist-title" t-esc="e.name"/>
+                                <span class="mc-pill mc-pill--red"><t t-esc="e.repairs"/> kali diperbaiki</span>
+                            </button>
+                        </section>
+                    </div>
+                </div>
+            </t>
+        </div>
+    </t>
+</templates>

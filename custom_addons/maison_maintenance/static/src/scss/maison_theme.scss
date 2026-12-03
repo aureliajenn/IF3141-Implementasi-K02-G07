@@ -1,0 +1,271 @@
+
+@font-face {
+    font-family: "Onest";
+    src: url("/maison_maintenance/static/src/fonts/onest-latin.woff2") format("woff2");
+    font-weight: 400 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --mc-bg: #{$mc-bg};
+    --mc-card: #ffffff;
+    --mc-radius: #{$mc-radius};
+}
+
+$mc-shadow: 0 12px 40px rgba(31, 42, 68, .10);
+
+
+.o_main_navbar {
+    padding: 0 28px;
+    font-family: $mc-font;
+
+    .o_menu_sections .o_nav_entry, .o_menu_sections .dropdown-toggle { font-size: 14px; }
+    .o_menu_sections .dropdown-toggle.active, .o_menu_sections .show > .dropdown-toggle {
+        color: $mc-ink;
+        font-weight: 500;
+    }
+    .o_menu_systray {
+        .fa, .oi { color: $mc-ink; font-size: 18px; }
+        .o_avatar, img.rounded { border-radius: 50% !important; width: 40px; height: 40px; }
+    }
+
+    .o_menu_brand {
+        font-size: 0 !important;
+        padding: 0 28px 0 50px;
+        background: url("/maison_maintenance/static/src/img/logo.png") left center / 40px 40px no-repeat;
+        &::before, &::after {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -.01em;
+            line-height: var(--o-navbar-height);
+        }
+        &::before { content: "Rawat"; color: $mc-ink; }
+        &::after { content: "in"; color: $mc-sun; }
+    }
+}
+
+
+.o_control_panel {
+    background: $mc-bg;
+    border-bottom: 0;
+    padding: 20px 28px 16px !important;
+
+    .o_breadcrumb, .breadcrumb { background: transparent !important; }
+    .o_last_breadcrumb_item { font-size: 22px; font-weight: 500; color: $mc-ink; }
+    .breadcrumb-item a { color: $mc-muted; font-weight: 400 !important; }
+
+    .o_searchview {
+        min-height: 44px;
+        padding: 6px 16px;
+        border: 0 !important;
+        border-radius: 999px 0 0 999px;
+        background: #fff;
+        align-items: center;
+    }
+    .o_searchview_dropdown_toggler {
+        border: 0 !important;
+        background: #fff !important;
+        border-radius: 0 999px 999px 0 !important;
+        padding: 0 16px 0 10px !important;
+        color: $mc-muted;
+    }
+    .o_searchview_input_container .o_facet_values,
+    .o_searchview_facet { border-radius: 999px; }
+
+    .btn { border-radius: 999px; padding-left: 16px; padding-right: 16px; }
+    .btn-secondary, .o_cp_switch_buttons .btn {
+        background: #fff;
+        border-color: #fff;
+        color: $mc-ink;
+    }
+    .o_cp_switch_buttons {
+        gap: 4px;
+        .btn { border-radius: 999px !important; width: 44px; padding: 0; height: 40px; }
+        .btn.active { background: $mc-ink; border-color: $mc-ink; color: #fff; }
+    }
+    .o_pager .btn { width: 36px; padding: 0; }
+}
+
+
+.o_list_view .o_content,
+.o_pivot_view .o_content,
+.o_graph_view .o_content,
+.o_calendar_view .o_content,
+.o_activity_view .o_content {
+    padding: 0 28px 28px;
+    background: $mc-bg;
+}
+.o_list_renderer {
+    background: #fff;
+    border-radius: $mc-radius;
+    padding: 6px 14px 10px;
+
+    .o_list_table {
+        thead th {
+            background: #fff !important;
+            color: $mc-muted;
+            font-weight: 400;
+            border-top: 0;
+            border-bottom: 1px solid $mc-line;
+            height: 48px;
+            vertical-align: middle;
+        }
+        tbody tr.o_data_row > td {
+            height: 48px;
+            vertical-align: middle;
+            border-color: $mc-line;
+        }
+        tbody tr.o_data_row:hover > td { background: $mc-hover; }
+        tfoot { background: #fff; color: $mc-ink; }
+        .o_group_header > td, .o_group_header > th { background: $mc-hover; }
+    }
+}
+.o_form_view .o_list_renderer,
+.o_field_x2many .o_list_renderer {
+    padding: 0;
+    border-radius: 0;
+}
+
+
+.o_kanban_view .o_content { background: $mc-bg; }
+.o_kanban_renderer {
+    --Kanban-background: #{$mc-bg};
+    --KanbanRecord-padding-h: 18px;
+    --KanbanRecord-padding-v: 16px;
+    border-top: 0;
+    padding: 0 20px 20px;
+
+    .o_kanban_record {
+        > div:not(.o_dropdown_kanban) {
+            border: 0 !important;
+            border-radius: 20px;
+            transition: box-shadow .15s;
+        }
+        &:hover > div:not(.o_dropdown_kanban) { box-shadow: 0 8px 24px rgba(31, 42, 68, .07); }
+        .o_kanban_record_title { font-weight: 500; color: $mc-ink; }
+    }
+    &.o_kanban_ungrouped .o_kanban_record { margin: 8px !important; }
+    &.o_kanban_grouped .o_kanban_group {
+        background: transparent;
+        .o_kanban_record { margin: 0 0 12px !important; }
+        .o_kanban_header_title { font-size: 15px; font-weight: 500; color: $mc-ink; }
+    }
+    .o_kanban_counter_progress { border-radius: 999px; }
+}
+
+
+.o_form_view {
+    .o_form_sheet_bg { background: $mc-bg; }
+    .o_form_sheet {
+        border: 0 !important;
+        border-radius: $mc-radius;
+        box-shadow: none;
+        @media (min-width: 768px) {
+            --formView-sheet-padding-x: 32px;
+            --formView-sheet-padding-y: 28px;
+        }
+    }
+    .oe_title h1 { font-weight: 500; color: $mc-ink; }
+    .o_form_label { font-weight: 400; color: $mc-text; }
+
+    .o_form_statusbar {
+        background: transparent;
+        border: 0;
+        padding: 0 0 14px;
+        .o_statusbar_buttons .btn { border-radius: 999px; padding-left: 16px; padding-right: 16px; }
+    }
+    .o_statusbar_status {
+        gap: 6px;
+        .o_arrow_button {
+            border: 0 !important;
+            border-radius: 999px !important;
+            background: #fff;
+            color: $mc-text;
+            padding: 0 16px !important;
+            margin: 0 !important;
+            height: 40px;
+            &::before, &::after { display: none !important; }
+            &.o_arrow_button_current {
+                background: $mc-ink !important;
+                color: #fff !important;
+            }
+        }
+    }
+
+    .o_notebook_headers {
+        &, .nav-tabs { background: transparent !important; border: 0; }
+        .nav-tabs { gap: 8px; flex-wrap: wrap !important; }
+        .nav-link {
+            margin: 0;
+            border: 0 !important;
+            border-radius: 999px;
+            padding: .55rem 1.2rem;
+            background: $mc-bg;
+            color: $mc-ink;
+            font-weight: 400;
+            &:hover { background: $mc-line; }
+            &.active { background: $mc-ink !important; color: #fff !important; }
+        }
+    }
+    .o_notebook > .tab-content { border: 0; padding-top: 12px; }
+
+    .oe_stat_button { border-radius: 14px !important; }
+}
+
+
+.o_calendar_renderer,
+.o_pivot,
+.o_graph_renderer {
+    background: #fff;
+    border-radius: $mc-radius;
+    overflow: hidden;
+}
+.o_graph_renderer, .o_pivot { padding: 16px; }
+
+
+.badge {
+    border-radius: 999px;
+    padding: .38em .8em;
+    font-weight: 500;
+    &.text-bg-success { background: $mc-navy-soft !important; color: $mc-green !important; }
+    &.text-bg-warning { background: $mc-sun-soft !important; color: $mc-sun-text !important; }
+    &.text-bg-danger { background: $mc-terra-soft !important; color: $mc-red !important; }
+    &.text-bg-info, &.text-bg-primary { background: $mc-navy-soft !important; color: $mc-link !important; }
+    &.text-bg-secondary, &.text-bg-light, &.text-bg-muted { background: $mc-bg !important; color: $mc-text !important; }
+}
+.dropdown-menu, .o_popover, .popover {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: $mc-shadow;
+}
+.dropdown-menu { padding: 8px; }
+.dropdown-item { border-radius: 10px; }
+.modal-content {
+    border: 0;
+    border-radius: $mc-radius;
+    box-shadow: $mc-shadow;
+    overflow: hidden;
+    .modal-header, .modal-footer { border: 0; }
+}
+.o-mail-Chatter, .o-mail-Form-chatter { background: transparent; }
+
+
+.o_web_client {
+    .btn, a, button, .nav-link, .dropdown-item, .o_arrow_button, .mc-chip, .mc-row,
+    .o_kanban_record, .o_data_row, input[type="checkbox"] {
+        &:focus-visible {
+            outline: 2px solid $mc-sun !important;
+            outline-offset: 2px;
+            box-shadow: none !important;
+        }
+    }
+}
+
+.o_list_table td.o_list_number, .o_list_table td.o_list_monetary {
+    font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .o_kanban_record > div, .mc-row, .mc-chip { transition: none !important; }
+}

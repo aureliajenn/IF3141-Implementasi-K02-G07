@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'maison De La Sol - Maintenance Peralatan',
     'version': '17.0.1.3.0',
@@ -17,7 +16,7 @@ Tidak mengubah kode inti Odoo (DR-01); seluruh perubahan berupa pewarisan model 
         'security/ir.model.access.csv',
         'data/data.xml',
         'data/master_data.xml',
-        'data/sample_data.xml',  # data contoh; hapus baris ini untuk produksi
+        'data/sample_data.xml',
         'views/stage_views.xml',
         'views/correction_views.xml',
         'views/request_views.xml',
@@ -26,6 +25,19 @@ Tidak mengubah kode inti Odoo (DR-01); seluruh perubahan berupa pewarisan model 
         'views/users_views.xml',
         'views/menus.xml',
     ],
+    'assets': {
+        'web._assets_primary_variables': [
+            ('prepend', 'maison_maintenance/static/src/scss/primary_variables.scss'),
+        ],
+        'web.assets_backend': [
+            'maison_maintenance/static/src/scss/maison_theme.scss',
+            'maison_maintenance/static/src/scss/maison_cmms.scss',
+            'maison_maintenance/static/src/js/sparkline_field.js',
+            'maison_maintenance/static/src/js/sparkline_field.xml',
+            'maison_maintenance/static/src/js/dashboard.js',
+            'maison_maintenance/static/src/js/dashboard.xml',
+        ],
+    },
     'post_init_hook': 'post_init_hook',
     'installable': True,
     'application': False,

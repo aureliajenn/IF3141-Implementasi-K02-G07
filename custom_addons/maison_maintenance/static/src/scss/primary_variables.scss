@@ -1,0 +1,69 @@
+
+$mc-navy: #1F2A44;
+$mc-steel: #5B6B7F;
+$mc-sun: #F2A93B;
+$mc-cream: #FAF6EE;
+$mc-terra: #C8553D;
+
+$mc-sun-text: #9A5A0A;
+$mc-sun-soft: #FDF0D9;
+$mc-terra-soft: #F8E4DE;
+$mc-navy-soft: #E8EBF1;
+$mc-line: #EDE6D9;
+$mc-hover: #FCF8F1;
+
+$o-system-fonts: ("Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif);
+$o-headings-font-family: ("Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+
+$o-gray-100: $mc-cream;
+$o-gray-200: #F3EDE1;
+$o-gray-300: #E8E1D3;
+$o-gray-400: #CFC8BA;
+$o-gray-500: #8E96A3;
+$o-gray-600: $mc-steel;
+$o-gray-700: #3A4760;
+$o-gray-800: #2A3552;
+$o-gray-900: $mc-navy;
+
+$o-community-color: $mc-navy;
+$o-brand-odoo: $mc-navy;
+$o-brand-primary: $mc-navy;
+$o-action: $mc-sun;
+$o-success: $mc-navy;
+$o-info: $mc-steel;
+$o-warning: $mc-sun;
+$o-danger: $mc-terra;
+
+$o-main-text-color: $mc-navy;
+$o-main-headings-color: $mc-navy;
+$o-main-link-color: $mc-sun-text;
+$o-main-bg-color: $mc-cream;
+$o-view-background-color: #ffffff;
+$o-webclient-background-color: $mc-cream;
+$o-input-border-required: $mc-sun;
+
+$o-border-radius: 12px;
+$o-border-radius-sm: 8px;
+$o-border-radius-lg: 20px;
+
+$o-statusbar-height: 40px;
+$o-statbutton-height: 48px;
+
+$o-navbar-height: 64px;
+$o-navbar-background: $mc-cream;
+$o-navbar-border-bottom: 0;
+$o-navbar-entry-color: $mc-steel;
+$o-navbar-entry-color--hover: $mc-navy;
+$o-navbar-entry-bg--hover: transparent;
+$o-navbar-brand-color: $mc-navy;
+$o-navbar-dropdown-menu-border-radius: 16px;
+
+$mc-bg: $mc-cream;
+$mc-ink: $mc-navy;
+$mc-text: $mc-navy;
+$mc-muted: $mc-steel;
+$mc-link: $mc-sun-text;
+$mc-red: $mc-terra;
+$mc-green: $mc-navy;
+$mc-radius: 24px;
+$mc-font: ("Onest", -apple-system, "Segoe UI", Roboto, sans-serif);
