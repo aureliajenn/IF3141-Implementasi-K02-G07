@@ -2,7 +2,6 @@
 <odoo>
     <data noupdate="1">
 
-        <!-- Akun pengguna dummy -->
         <record id="user_koordinator_mt" model="res.users">
             <field name="name">Koordinator Maintenance</field>
             <field name="login">koordinator.mt@maisondelasol.test</field>
@@ -103,7 +102,6 @@
             <field name="tz">Asia/Jakarta</field>
         </record>
 
-        <!-- Mata uang perusahaan: Rupiah -->
         <record id="base.IDR" model="res.currency">
             <field name="active" eval="True"/>
         </record>
@@ -111,7 +109,6 @@
             <field name="currency_id" ref="base.IDR"/>
         </record>
 
-        <!-- Vendor servis -->
         <record id="vendor_cv_servis_kopi_nusantara" model="res.partner">
             <field name="name">CV Servis Kopi Nusantara</field>
         </record>
@@ -125,7 +122,6 @@
             <field name="name">CV Mitra Listrik Andalan</field>
         </record>
 
-        <!-- Peralatan -->
         <record id="equip_mesin_espresso_bar_1" model="maintenance.equipment">
             <field name="name">Mesin Espresso Bar 1</field>
             <field name="category_id" ref="cat_mesin_kopi_espresso"/>
@@ -326,8 +322,6 @@
             <field name="note"><![CDATA[<p>Cuci filter setiap bulan dan servis besar setiap 6 bulan.</p>]]></field>
         </record>
 
-        <!-- Permintaan / pekerjaan maintenance -->
-        <!-- Tekanan boiler espresso tidak stabil -->
         <record id="req_01" model="maintenance.request">
             <field name="name">Tekanan boiler espresso tidak stabil</field>
             <field name="equipment_id" ref="equip_mesin_espresso_bar_1"/>
@@ -360,7 +354,6 @@
             <field name="condition_evidence" type="base64" file="maison_maintenance/data/files/bukti_kondisi_contoh.png"/>
             <field name="condition_evidence_filename">bukti_kondisi_req_01.png</field>
         </record>
-        <!-- Tekanan boiler turun kembali setelah perbaikan -->
         <record id="req_02" model="maintenance.request">
             <field name="name">Tekanan boiler turun kembali setelah perbaikan</field>
             <field name="equipment_id" ref="equip_mesin_espresso_bar_1"/>
@@ -393,7 +386,6 @@
             <field name="condition_evidence" type="base64" file="maison_maintenance/data/files/bukti_kondisi_contoh.png"/>
             <field name="condition_evidence_filename">bukti_kondisi_req_02.png</field>
         </record>
-        <!-- Tekanan boiler kembali tidak stabil (ketiga kali) -->
         <record id="req_03" model="maintenance.request">
             <field name="name">Tekanan boiler kembali tidak stabil (ketiga kali)</field>
             <field name="equipment_id" ref="equip_mesin_espresso_bar_1"/>
@@ -415,7 +407,6 @@
             <field name="incident_location">Bar</field>
             <field name="impact">Menu espresso dibatasi pada jam ramai</field>
         </record>
-        <!-- Hasil gilingan tidak konsisten -->
         <record id="req_04" model="maintenance.request">
             <field name="name">Hasil gilingan tidak konsisten</field>
             <field name="equipment_id" ref="equip_grinder_bar_1"/>
@@ -431,7 +422,6 @@
             <field name="job_type">corrective</field>
             <field name="description"><![CDATA[<p>Ukuran gilingan berubah-ubah walaupun pengaturan tidak diubah. Diduga burr aus.</p>]]></field>
         </record>
-        <!-- Api tungku 2 tidak stabil -->
         <record id="req_05" model="maintenance.request">
             <field name="name">Api tungku 2 tidak stabil</field>
             <field name="equipment_id" ref="equip_kompor_gas_4_tungku"/>
@@ -451,7 +441,6 @@
             <field name="estimated_finish">2026-12-02</field>
             <field name="impact">Tungku 2 tidak dapat dipakai, kapasitas masak berkurang</field>
         </record>
-        <!-- Suhu chiller display tidak dingin -->
         <record id="req_06" model="maintenance.request">
             <field name="name">Suhu chiller display tidak dingin</field>
             <field name="equipment_id" ref="equip_chiller_display"/>
@@ -474,7 +463,6 @@
             <field name="repair_action">Pembersihan kompresor dan kondensor, penggantian kapasitor, pengecekan gas refrigeran.</field>
             <field name="finish_date">2026-11-04</field>
         </record>
-        <!-- Kipas oven berisik -->
         <record id="req_07" model="maintenance.request">
             <field name="name">Kipas oven berisik</field>
             <field name="equipment_id" ref="equip_oven_konveksi"/>
@@ -495,7 +483,6 @@
             <field name="delay_reason">Menunggu suku cadang bearing kipas dari vendor.</field>
             <field name="impact">Oven hanya dipakai untuk menu prioritas</field>
         </record>
-        <!-- Lampu photobox berkedip -->
         <record id="req_08" model="maintenance.request">
             <field name="name">Lampu photobox berkedip</field>
             <field name="equipment_id" ref="equip_pencahayaan_photobox_1"/>
@@ -511,7 +498,6 @@
             <field name="job_type">corrective</field>
             <field name="description"><![CDATA[<p>Lampu berkedip saat dinyalakan. Diduga kabel atau driver lampu.</p>]]></field>
         </record>
-        <!-- Suhu freezer dapur naik -->
         <record id="req_09" model="maintenance.request">
             <field name="name">Suhu freezer dapur naik</field>
             <field name="equipment_id" ref="equip_freezer_dapur"/>
@@ -543,7 +529,6 @@
             <field name="condition_evidence" type="base64" file="maison_maintenance/data/files/bukti_kondisi_contoh.png"/>
             <field name="condition_evidence_filename">bukti_kondisi_req_09.png</field>
         </record>
-        <!-- Lampu outdoor mati sebagian -->
         <record id="req_10" model="maintenance.request">
             <field name="name">Lampu outdoor mati sebagian</field>
             <field name="equipment_id" ref="equip_lampu_penerangan_area_outdoor"/>
@@ -560,7 +545,6 @@
             <field name="job_type">corrective</field>
             <field name="description"><![CDATA[<p>Dibatalkan: lampu kembali menyala setelah pelapor memeriksa sambungan kabel. Tidak diperlukan pekerjaan.</p>]]></field>
         </record>
-        <!-- Inspeksi gas bulanan kompor -->
         <record id="req_11" model="maintenance.request">
             <field name="name">Inspeksi gas bulanan kompor</field>
             <field name="equipment_id" ref="equip_kompor_gas_4_tungku"/>
@@ -589,7 +573,6 @@
             <field name="ops_approval_time">2026-11-02 03:00:00</field>
             <field name="delay_reason">Teknisi Gedung 2 menangani perbaikan darurat tungku 2 pada tanggal jadwal.</field>
         </record>
-        <!-- Pembersihan descaling ice maker -->
         <record id="req_12" model="maintenance.request">
             <field name="name">Pembersihan descaling ice maker</field>
             <field name="equipment_id" ref="equip_ice_maker"/>
@@ -606,7 +589,6 @@
             <field name="schedule_date">2026-12-03 02:00:00</field>
             <field name="description"><![CDATA[<p>Descaling dan penggantian filter air.</p>]]></field>
         </record>
-        <!-- Pemeriksaan panel listrik utama -->
         <record id="req_13" model="maintenance.request">
             <field name="name">Pemeriksaan panel listrik utama</field>
             <field name="equipment_id" ref="equip_panel_listrik_utama"/>
@@ -627,7 +609,6 @@
             <field name="instruction_type">text</field>
             <field name="instruction_text">Daftar periksa keselamatan listrik: 1) matikan beban non-kritis; 2) cek kekencangan terminal; 3) ukur suhu MCB dengan termometer inframerah; 4) cek grounding.</field>
         </record>
-        <!-- Servis besar AC Ruang VIP -->
         <record id="req_14" model="maintenance.request">
             <field name="name">Servis besar AC Ruang VIP</field>
             <field name="equipment_id" ref="equip_ac_split_ruang_vip"/>
@@ -659,7 +640,6 @@
             <field name="condition_evidence" type="base64" file="maison_maintenance/data/files/bukti_kondisi_contoh.png"/>
             <field name="condition_evidence_filename">bukti_kondisi_req_14.png</field>
         </record>
-        <!-- Cuci filter AC Working Space -->
         <record id="req_15" model="maintenance.request">
             <field name="name">Cuci filter AC Working Space</field>
             <field name="equipment_id" ref="equip_ac_split_indoor_1"/>
@@ -682,7 +662,6 @@
             <field name="recurring_maintenance" eval="True"/>
             <field name="instruction_text">Daftar periksa: 1) lepas dan cuci filter; 2) bersihkan evaporator; 3) cek saluran drainase; 4) ukur suhu udara keluar (16-18 derajat C).</field>
         </record>
-        <!-- Mesin kopi tidak menyala -->
         <record id="req_16" model="maintenance.request">
             <field name="name">Ice maker tidak mengeluarkan es</field>
             <field name="stage_id" ref="maintenance.stage_0"/>
@@ -701,7 +680,6 @@
             <field name="description"><![CDATA[<p>Ice maker menyala tetapi tidak menghasilkan es sejak pagi.</p>]]></field>
         </record>
 
-        <!-- Biaya pemeliharaan -->
         <record id="cost_01" model="maison.maintenance.cost">
             <field name="request_id" ref="req_01"/>
             <field name="date">2026-08-14</field>

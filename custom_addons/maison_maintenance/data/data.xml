@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <data noupdate="1">
-        <!-- Batas jumlah perbaikan sebelum peralatan menjadi kandidat penggantian -->
         <record id="param_repair_threshold" model="ir.config_parameter">
             <field name="key">maison_maintenance.repair_threshold</field>
             <field name="value">2</field>
         </record>
-        <!-- Pengingat dikirim jika jadwal jatuh tempo dalam N hari ke depan -->
         <record id="param_reminder_days" model="ir.config_parameter">
             <field name="key">maison_maintenance.reminder_days</field>
             <field name="value">1</field>
