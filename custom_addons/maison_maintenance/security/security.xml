@@ -1,42 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Kategori agar grup Maison tampil di tab Hak Akses tanpa mode developer (UC-09) -->
+    <record id="module_category_maison" model="ir.module.category">
+        <field name="name">Maison De La Sol</field>
+        <field name="sequence">25</field>
+    </record>
+
     <record id="group_viewer" model="res.groups">
+        <field name="category_id" ref="module_category_maison"/>
         <field name="name">Maison: Manajemen (Lihat Semua)</field>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         <field name="comment">Dapat melihat semua pekerjaan, peralatan, dan biaya tanpa hak mengubah.</field>
     </record>
 
     <record id="group_cost_recorder" model="res.groups">
+        <field name="category_id" ref="module_category_maison"/>
         <field name="name">Maison: Pencatat Biaya Pemeliharaan</field>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         <field name="comment">Dapat mencatat dan mengubah biaya pada pekerjaan pemeliharaan.</field>
     </record>
 
     <record id="group_ready_confirmer" model="res.groups">
+        <field name="category_id" ref="module_category_maison"/>
         <field name="name">Maison: Pengguna Peralatan (Konfirmasi Kesiapan)</field>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         <field name="comment">Head Bar atau Head Chef. Dapat melihat pekerjaan dan mengonfirmasi bahwa peralatan siap digunakan setelah perbaikan.</field>
     </record>
 
     <record id="group_maintenance_manager" model="res.groups">
+        <field name="category_id" ref="module_category_maison"/>
         <field name="name">Maison: Pengelola Pemeliharaan (Manager / Coordinator)</field>
         <field name="implied_ids" eval="[(4, ref('maintenance.group_equipment_manager')), (4, ref('group_cost_recorder'))]"/>
         <field name="comment">AR-07 kelompok 1 (JB-06, JB-13): mengelola peralatan, jadwal, pekerjaan, verifikasi, pemeriksaan biaya, dan laporan. Menerima eskalasi pekerjaan terlambat.</field>
     </record>
 
     <record id="group_executor" model="res.groups">
+        <field name="category_id" ref="module_category_maison"/>
         <field name="name">Maison: Pelaksana Pemeliharaan (Teknisi)</field>
         <field name="implied_ids" eval="[(4, ref('group_cost_recorder'))]"/>
         <field name="comment">AR-07 kelompok 2 (JB-21): memperbarui status pekerjaan serta mencatat hasil inspeksi, perbaikan, dan biaya.</field>
     </record>
 
     <record id="group_reporter" model="res.groups">
+        <field name="category_id" ref="module_category_maison"/>
         <field name="name">Maison: Pelapor Area Operasional</field>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
         <field name="comment">AR-07 kelompok 3 (JB-07, JB-15, JB-16): membuat laporan kerusakan dan melihat status laporannya. Head Bar dan Head Chef juga diberi grup Pengguna Peralatan untuk konfirmasi kesiapan.</field>
     </record>
 
     <record id="group_ops_approver" model="res.groups">
+        <field name="category_id" ref="module_category_maison"/>
         <field name="name">Maison: Persetujuan Jadwal Operasional</field>
         <field name="implied_ids" eval="[(4, ref('group_viewer'))]"/>
         <field name="comment">Operational Manager (JB-03): menyetujui waktu pelaksanaan pemeliharaan yang menghentikan peralatan (OW-04) dan menerima eskalasi kerusakan yang mengganggu operasional (OW-07).</field>

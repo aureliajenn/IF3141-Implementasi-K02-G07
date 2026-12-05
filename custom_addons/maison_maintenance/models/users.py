@@ -34,6 +34,35 @@ class ResUsers(models.Model):
         help='Diisi saat menambah/mencabut hak akses atau menonaktifkan akun. '
              'Alasan disimpan pada Riwayat Akses.')
 
+    maison_role_ids = fields.Many2many(
+        'res.groups', string='Peran Maison De La Sol', compute='_compute_maison_role_ids',
+        inverse='_inverse_maison_role_ids',
+        domain=lambda self: [('category_id', '=', self.env.ref(
+            'maison_maintenance.module_category_maison', raise_if_not_found=False).id or 0)],
+        help='Grup hak akses Maison sesuai kelompok peran AR-07.')
+
+    @api.model
+    def _maison_role_groups(self):
+        category = self.env.ref('maison_maintenance.module_category_maison', raise_if_not_found=False)
+        if not category:
+            return self.env['res.groups']
+        return self.env['res.groups'].sudo().search([('category_id', '=', category.id)])
+
+    @api.depends('groups_id')
+    def _compute_maison_role_ids(self):
+        roles = self._maison_role_groups()
+        for user in self:
+            user.maison_role_ids = user.groups_id & roles
+
+    def _inverse_maison_role_ids(self):
+        roles = self._maison_role_groups()
+        for user in self:
+            wanted = user.maison_role_ids & roles
+            current = user.groups_id & roles
+            commands = [(4, g.id) for g in wanted - current] + [(3, g.id) for g in current - wanted]
+            if commands:
+                user.write({'groups_id': commands})
+
     def _compute_access_change_reason(self):
         for user in self:
             user.access_change_reason = False
@@ -75,7 +104,9 @@ class ResUsers(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         reasons = [vals.pop('access_change_reason', False) for vals in vals_list]
-        users = super().create(vals_list)
+        users = super(ResUsers, self.with_context(
+            maison_access_reason=next((r for r in reasons if r), False) or 'Akun baru')).create(vals_list)
+        users = users.with_context(maison_access_reason=False)
         if not self.env.context.get('install_mode'):
             tracked = self._maison_tracked_groups()
             Log = self.env['maison.access.log'].sudo()
@@ -86,7 +117,9 @@ class ResUsers(models.Model):
         return users
 
     def write(self, vals):
-        reason = vals.pop('access_change_reason', False)
+        reason = vals.pop('access_change_reason', False) or self.env.context.get('maison_access_reason')
+        if reason:
+            self = self.with_context(maison_access_reason=reason)
         relevant = any(k == 'groups_id' or k == 'active' or k.startswith(('in_group_', 'sel_groups_'))
                        for k in vals)
         if not relevant:

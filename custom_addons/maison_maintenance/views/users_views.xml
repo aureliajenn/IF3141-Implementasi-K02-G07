@@ -12,6 +12,11 @@
                            placeholder="Wajib diisi saat mengubah hak akses atau menonaktifkan akun"/>
                 </group>
             </xpath>
+            <xpath expr="//page[@name='access_rights']" position="inside">
+                <group string="Peran Maison De La Sol" name="maison_roles" invisible="share">
+                    <field name="maison_role_ids" widget="many2many_checkboxes" nolabel="1" colspan="2"/>
+                </group>
+            </xpath>
             <xpath expr="//notebook" position="inside">
                 <page string="Riwayat Akses" name="maison_access_log" groups="base.group_erp_manager">
                     <field name="maison_access_log_ids" readonly="1">
