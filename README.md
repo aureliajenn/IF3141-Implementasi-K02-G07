@@ -1,14 +1,11 @@
 # Rawatin — Sistem Maintenance Peralatan maison De La Sol
 
-**IF3141 Sistem Informasi — Tugas Implementasi**
-
 | | |
 |---|---|
 | **Kelompok** | G07 — EnamTujuh\[6\]\[7\] IbuLemparSendal,Infokan Ordal |
 | **Kelas** | K02 |
 | **Nama Sistem** | Rawatin — Sistem Maintenance Peralatan |
 | **Perusahaan** | maison De La Sol |
-| **Platform** | Odoo 17 (addon `maison_maintenance`) + PostgreSQL 16, dijalankan dengan Docker |
 
 ## Anggota Kelompok
 
@@ -22,13 +19,33 @@
 
 ---
 
+## Daftar Isi
+
+- [Deskripsi Sistem](#deskripsi-sistem)
+- [Cara Menjalankan Sistem](#cara-menjalankan-sistem)
+  - [Prasyarat](#prasyarat)
+  - [1. Clone repository dan siapkan `.env`](#1-clone-repository-dan-siapkan-env)
+  - [2. Jalankan container](#2-jalankan-container)
+  - [3. Pasang addon `maison_maintenance`](#3-pasang-addon-maison_maintenance)
+  - [4. Login](#4-login)
+  - [5. Buka papan pekerjaan maintenance](#5-buka-papan-pekerjaan-maintenance)
+  - [6. Lihat data peralatan](#6-lihat-data-peralatan)
+  - [7. Buka form pekerjaan](#7-buka-form-pekerjaan)
+  - [8. (Admin Sistem) Atur hak akses pengguna](#8-admin-sistem-atur-hak-akses-pengguna)
+  - [Perintah lain](#perintah-lain)
+  - [Troubleshooting](#troubleshooting)
+- [Kredensial Tiap Role](#kredensial-tiap-role)
+- [Kesimpulan dan Saran](#kesimpulan-dan-saran)
+- [Referensi Teknis](#referensi-teknis)
+
+
+---
+
 ## Deskripsi Sistem
 
-Rawatin adalah sistem informasi pengelolaan pemeliharaan peralatan untuk maison De La Sol. Sistem ini mencatat seluruh siklus hidup pekerjaan maintenance, mulai dari laporan kerusakan oleh pengguna peralatan (misalnya Head Bar atau Head Chef), penjadwalan dan penugasan teknisi oleh Koordinator Maintenance, inspeksi dan perbaikan (oleh teknisi internal maupun vendor), hingga verifikasi hasil dan konfirmasi bahwa peralatan siap dipakai kembali. Setiap pekerjaan bergerak melalui tujuh status (Permintaan Baru, Dijadwalkan, Dalam Pengerjaan, Terlambat, Menunggu Verifikasi, Ditutup, Dibatalkan) dengan aturan perpindahan yang dijaga sistem, sehingga alur kerja tidak dapat dilompati dan setiap perubahan status tercatat dalam riwayat.
+Rawatin adalah sistem informasi pemeliharaan peralatan untuk maison De La Sol. Sistem ini mencatat alur pekerjaan maintenance dari laporan kerusakan, penjadwalan teknisi, inspeksi dan perbaikan, hingga verifikasi dan konfirmasi bahwa peralatan siap dipakai. Setiap pekerjaan melewati tujuh status dengan aturan perpindahan yang dijaga sistem, dan setiap perubahan status tercatat dalam riwayat. 
 
-Selain alur pekerjaan, sistem juga mengelola data peralatan (kondisi, ketersediaan, risiko keselamatan, dan riwayat perbaikan), biaya pemeliharaan beserta bukti pengeluaran yang wajib diperiksa Koordinator sebelum masuk laporan, serta koreksi data yang tidak menimpa nilai awal. Penjadwal harian otomatis menandai pekerjaan yang melewati jadwal sebagai Terlambat dan mengirim pengingat ke teknisi, sedangkan peralatan yang sudah berulang kali diperbaiki dan masih rusak ditandai sebagai kandidat penggantian. Hak akses dibedakan untuk setiap peran (Koordinator, Manajer Maintenance, Teknisi, pengguna peralatan, Purchasing, manajemen, dan Admin Sistem). Sistem dibangun sebagai addon Odoo 17 yang memperluas modul bawaan **Maintenance** tanpa mengubah kode inti Odoo.
-
-Detail fitur, use case terkait, dan letaknya di Odoo ada di [`custom_addons/maison_maintenance/README.md`](custom_addons/maison_maintenance/README.md).
+Sistem Rawatin juga dapat mengelola data peralatan, biaya pemeliharaan beserta bukti dan koreksinya, penanda keterlambatan otomatis, serta kandidat penggantian untuk peralatan yang berulang kali rusak. Hak akses dibedakan per peran. Rawatin dibangun sebagai addon Odoo 17 yang memperluas modul **Maintenance** tanpa mengubah kode inti Odoo.
 
 ---
 
